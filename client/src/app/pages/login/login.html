@@ -1,8 +1,9 @@
 <section class="auth-contenedor">
   <div class="auth-tarjeta">
     <div class="auth-encabezado">
-      <h1>Iniciar Sesión</h1>
-      <p>Ingresá con tu correo electrónico o tu nombre de usuario</p>
+      <img src="logo.png" alt="Logo Fingolface" class="auth-logo" />
+      <h1>Fingolface</h1>
+      <p>Ingresá a los salones con tu correo o nombre de usuario</p>
     </div>
 
     <form [formGroup]="formularioLogin" (ngSubmit)="enviarLogin()" novalidate>
@@ -13,7 +14,7 @@
           id="identificador"
           type="text"
           formControlName="identificador"
-          placeholder="ej. usuario123 o correo@ejemplo.com"
+          placeholder="ej. fingolfin o correo@valinor.com"
           [class.input-invalido]="tieneError('identificador')"
         />
         @if (tieneError('identificador', 'required')) {
@@ -39,20 +40,16 @@
           <small class="mensaje-error">
             La contraseña debe tener al menos 8 caracteres.
           </small>
-        } @else if (tieneError('password', 'pattern')) {
+        } @else if (tieneError('password', 'passwordPattern') || tieneError('password', 'pattern')) {
           <small class="mensaje-error">
             Debe incluir al menos una letra mayúscula y un número.
           </small>
         }
       </div>
 
-      <button
-        type="submit"
-        class="btn-primario"
-        [disabled]="cargando()"
-      >
+      <button type="submit" class="btn-primario" [disabled]="cargando()">
         @if (cargando()) {
-          Ingresando...
+          Abriendo las puertas...
         } @else {
           Ingresar
         }
@@ -60,9 +57,8 @@
     </form>
 
     <div class="auth-pie">
-      <span>¿Todavía no tenés cuenta?</span>
-      <a routerLink="/registro">Registrate acá</a>
+      <span>¿Aún no formás parte del reino?</span>
+      <a routerLink="/registro">Forjá tu cuenta acá</a>
     </div>
   </div>
 </section>
-

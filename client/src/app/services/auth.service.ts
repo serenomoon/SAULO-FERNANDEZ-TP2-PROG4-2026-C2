@@ -2,13 +2,15 @@ import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { RespuestaAuth, Usuario } from '../models/usuario.interface';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:3000/auth';
+  private readonly baseUrl = environment.apiUrl;
+  private readonly apiUrl = `${this.baseUrl}/auth`;
   private readonly storageKey = 'usuario_sesion';
 
   // signal reactivo con los datos del usuario logueado actualmente
@@ -16,7 +18,10 @@ export class AuthService {
 
   // envia el formdata con los datos y la imagen al endpoint POST /auth/registro
   registrar(datosFormulario: FormData): Observable<RespuestaAuth> {
-    return this.http.post<RespuestaAuth>(`${this.apiUrl}/registro`, datosFormulario);
+    return this.http.post<RespuestaAuth>(
+      `${this.apiUrl}/registro`,
+      datosFormulario,
+    );
   }
 
   // envia identificador (correo o usuario) y password al endpoint POST /auth/login
@@ -45,10 +50,13 @@ export class AuthService {
     if (!fotoPerfilUrl) {
       return '';
     }
-    if (fotoPerfilUrl.startsWith('http://') || fotoPerfilUrl.startsWith('https://')) {
+    if (
+      fotoPerfilUrl.startsWith('http://') ||
+      fotoPerfilUrl.startsWith('https://')
+    ) {
       return fotoPerfilUrl;
     }
-    return `http://localhost:3000${fotoPerfilUrl}`;
+    return `${this.baseUrl}${fotoPerfilUrl}`;
   }
 
   private guardarSesion(usuario: Usuario): void {
@@ -69,4 +77,3 @@ export class AuthService {
     }
   }
 }
-

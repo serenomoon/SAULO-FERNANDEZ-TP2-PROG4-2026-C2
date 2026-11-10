@@ -1,8 +1,8 @@
 <section class="muro-contenedor">
   <header class="muro-encabezado">
     <div>
-      <h1>Muro de Publicaciones</h1>
-      <p>Explorá las novedades y compartí contenido con la comunidad</p>
+      <h1>Crónicas de Fingolface</h1>
+      <p>Explorá las novedades y compartí tus hazañas en la Tierra Media</p>
     </div>
 
     @if (authService.usuarioActual(); as usuario) {
@@ -21,11 +21,11 @@
   </header>
 
   <div class="muro-estado-inicial">
-    <div class="icono-muro">✦</div>
-    <h2>Feed de la Comunidad</h2>
+    <img src="logo.png" alt="Emblema Fingolface" class="emblema-muro" />
+    <h2>Salón de las Publicaciones</h2>
     <p>
-      Bienvenido al espacio principal de NexoRed. En esta sección vas a encontrar
-      todas las publicaciones recientes de los usuarios registrados.
+      Bienvenido a Fingolface. En este salón se reúnen los pergaminos y
+      publicaciones recientes de todos los miembros registrados del reino.
     </p>
     @if (!authService.usuarioActual()) {
       <div class="acciones-invitado">
@@ -35,4 +35,3 @@
     }
   </div>
 </section>
-
