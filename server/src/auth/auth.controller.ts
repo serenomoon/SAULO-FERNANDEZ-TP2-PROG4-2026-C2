@@ -9,37 +9,25 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { diskStorage } from 'multer';
-import { extname } from 'path';
-import * as fs from 'fs';
+import { memoryStorage } from 'multer';
 import { AuthService } from './auth.service';
+import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { RegistroDto } from './dto/registro.dto';
 import { LoginDto } from './dto/login.dto';
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly cloudinaryService: CloudinaryService,
+  ) {}
 
   // endpoint POST /auth/registro -> por defecto @Post devuelve 201 Created
   @Post('registro')
   @UseInterceptors(
     FileInterceptor('fotoPerfil', {
-      storage: diskStorage({
-        destination: (req, file, cb) => {
-          const rutaDestino = './uploads/perfiles';
-          // si la carpeta no existe la creamos automaticamente
-          if (!fs.existsSync(rutaDestino)) {
-            fs.mkdirSync(rutaDestino, { recursive: true });
-          }
-          cb(null, rutaDestino);
-        },
-        filename: (req, file, cb) => {
-          // generamos un nombre unico con timestamp y numero aleatorio
-          const sufijoUnico = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
-          const extension = extname(file.originalname);
-          cb(null, `perfil-${sufijoUnico}${extension}`);
-        },
-      }),
+      // guardamos el archivo temporalmente en memoria ram para pasarselo a cloudinary
+      storage: memoryStorage(),
       fileFilter: (req, file, cb) => {
         // solo aceptamos archivos que sean imagenes
         if (!file.mimetype.startsWith('image/')) {
@@ -65,8 +53,12 @@ export class AuthController {
       throw new BadRequestException('la imagen de perfil es obligatoria');
     }
 
-    // armamos la ruta publica que se va a guardar en mongodb
-    const fotoPerfilUrl = `/uploads/perfiles/${archivo.filename}`;
+    // subimos la imagen a cloudinary y obtenemos la url publica (https://res.cloudinary.com/...)
+    const fotoPerfilUrl = await this.cloudinaryService.subirImagen(
+      archivo,
+      'red_social/perfiles',
+    );
+
     const usuarioCreado = await this.authService.registrar(
       registroDto,
       fotoPerfilUrl,
@@ -90,4 +82,3 @@ export class AuthController {
     };
   }
 }
-
