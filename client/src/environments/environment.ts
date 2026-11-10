@@ -1,5 +1,5 @@
 export const environment = {
   production: true,
-  // aca va la url publica que nos da render al desplegar el backend
-  apiUrl: 'http://localhost:3000',
+  // url publica del backend desplegado en render
+  apiUrl: 'https://saulo-fernandez-tp2-prog4-2026-c2.onrender.com',
 };
