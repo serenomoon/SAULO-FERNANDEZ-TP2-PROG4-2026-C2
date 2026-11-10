@@ -8,7 +8,7 @@ Trabajo Práctico #2 - Red Social (**Fingolface**)
 ---
 
 ## 🌐 Enlaces de Despliegue
-- **Frontend (Angular - Vercel):** *Pendiente de enlace final de Vercel*
+- **Frontend (Angular - Vercel):** https://saulo-fernandez-tp-2-prog-4-2026-c2.vercel.app
 - **Backend (NestJS - Render):** https://saulo-fernandez-tp2-prog4-2026-c2.onrender.com
 
 ---
