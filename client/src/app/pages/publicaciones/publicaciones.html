@@ -1,0 +1,38 @@
+<section class="muro-contenedor">
+  <header class="muro-encabezado">
+    <div>
+      <h1>Muro de Publicaciones</h1>
+      <p>Explorá las novedades y compartí contenido con la comunidad</p>
+    </div>
+
+    @if (authService.usuarioActual(); as usuario) {
+      <a routerLink="/mi-perfil" class="usuario-resumen">
+        <img
+          [src]="authService.obtenerUrlImagen(usuario.fotoPerfilUrl)"
+          [alt]="usuario.nombreUsuario"
+          class="avatar-chico"
+        />
+        <div>
+          <strong>{{ usuario.nombre }} {{ usuario.apellido }}</strong>
+          <span>&#64;{{ usuario.nombreUsuario }}</span>
+        </div>
+      </a>
+    }
+  </header>
+
+  <div class="muro-estado-inicial">
+    <div class="icono-muro">✦</div>
+    <h2>Feed de la Comunidad</h2>
+    <p>
+      Bienvenido al espacio principal de NexoRed. En esta sección vas a encontrar
+      todas las publicaciones recientes de los usuarios registrados.
+    </p>
+    @if (!authService.usuarioActual()) {
+      <div class="acciones-invitado">
+        <a routerLink="/login" class="btn-primario">Iniciar Sesión</a>
+        <a routerLink="/registro" class="btn-secundario">Crear Cuenta</a>
+      </div>
+    }
+  </div>
+</section>
+
