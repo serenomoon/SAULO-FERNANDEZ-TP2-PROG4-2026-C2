@@ -1,0 +1,195 @@
+<section class="registro-contenedor">
+  <div class="registro-tarjeta">
+    <div class="registro-encabezado">
+      <h1>Crear Cuenta</h1>
+      <p>Completá tus datos para unirte a la red social</p>
+    </div>
+
+    <form [formGroup]="formularioRegistro" (ngSubmit)="enviarRegistro()" novalidate>
+      <div class="grilla-dos-columnas">
+        <!-- nombre -->
+        <div class="campo-grupo">
+          <label for="nombre">Nombre</label>
+          <input
+            id="nombre"
+            type="text"
+            formControlName="nombre"
+            placeholder="Tu nombre"
+            [class.input-invalido]="tieneError('nombre')"
+          />
+          @if (tieneError('nombre', 'required')) {
+            <small class="mensaje-error">El nombre es obligatorio.</small>
+          } @else if (tieneError('nombre', 'minlength')) {
+            <small class="mensaje-error">Mínimo 2 caracteres.</small>
+          }
+        </div>
+
+        <!-- apellido -->
+        <div class="campo-grupo">
+          <label for="apellido">Apellido</label>
+          <input
+            id="apellido"
+            type="text"
+            formControlName="apellido"
+            placeholder="Tu apellido"
+            [class.input-invalido]="tieneError('apellido')"
+          />
+          @if (tieneError('apellido', 'required')) {
+            <small class="mensaje-error">El apellido es obligatorio.</small>
+          } @else if (tieneError('apellido', 'minlength')) {
+            <small class="mensaje-error">Mínimo 2 caracteres.</small>
+          }
+        </div>
+      </div>
+
+      <div class="grilla-dos-columnas">
+        <!-- correo -->
+        <div class="campo-grupo">
+          <label for="correo">Correo Electrónico</label>
+          <input
+            id="correo"
+            type="email"
+            formControlName="correo"
+            placeholder="correo@ejemplo.com"
+            [class.input-invalido]="tieneError('correo')"
+          />
+          @if (tieneError('correo', 'required')) {
+            <small class="mensaje-error">El correo es obligatorio.</small>
+          } @else if (tieneError('correo', 'email')) {
+            <small class="mensaje-error">Ingresá un formato de correo válido.</small>
+          }
+        </div>
+
+        <!-- nombre de usuario -->
+        <div class="campo-grupo">
+          <label for="nombreUsuario">Nombre de Usuario</label>
+          <input
+            id="nombreUsuario"
+            type="text"
+            formControlName="nombreUsuario"
+            placeholder="ej. saulo_dev"
+            [class.input-invalido]="tieneError('nombreUsuario')"
+          />
+          @if (tieneError('nombreUsuario', 'required')) {
+            <small class="mensaje-error">El nombre de usuario es obligatorio.</small>
+          } @else if (tieneError('nombreUsuario', 'minlength')) {
+            <small class="mensaje-error">Mínimo 3 caracteres.</small>
+          }
+        </div>
+      </div>
+
+      <div class="grilla-dos-columnas">
+        <!-- contrasena -->
+        <div class="campo-grupo">
+          <label for="password">Contraseña</label>
+          <input
+            id="password"
+            type="password"
+            formControlName="password"
+            placeholder="8+ caract., 1 mayúscula y 1 número"
+            [class.input-invalido]="tieneError('password')"
+          />
+          @if (tieneError('password', 'required')) {
+            <small class="mensaje-error">La contraseña es obligatoria.</small>
+          } @else if (tieneError('password', 'minlength')) {
+            <small class="mensaje-error">Mínimo 8 caracteres.</small>
+          } @else if (tieneError('password', 'pattern')) {
+            <small class="mensaje-error">
+              Debe tener al menos 1 mayúscula y 1 número.
+            </small>
+          }
+        </div>
+
+        <!-- repetir contrasena -->
+        <div class="campo-grupo">
+          <label for="repetirPassword">Repetir Contraseña</label>
+          <input
+            id="repetirPassword"
+            type="password"
+            formControlName="repetirPassword"
+            placeholder="Repetí tu contraseña"
+            [class.input-invalido]="tieneError('repetirPassword') || errorNoCoinciden"
+          />
+          @if (tieneError('repetirPassword', 'required')) {
+            <small class="mensaje-error">Debés repetir la contraseña.</small>
+          } @else if (errorNoCoinciden) {
+            <small class="mensaje-error">Las contraseñas no coinciden.</small>
+          }
+        </div>
+      </div>
+
+      <div class="grilla-dos-columnas">
+        <!-- fecha de nacimiento -->
+        <div class="campo-grupo">
+          <label for="fechaNacimiento">Fecha de Nacimiento</label>
+          <input
+            id="fechaNacimiento"
+            type="date"
+            formControlName="fechaNacimiento"
+            [class.input-invalido]="tieneError('fechaNacimiento')"
+          />
+          @if (tieneError('fechaNacimiento', 'required')) {
+            <small class="mensaje-error">La fecha de nacimiento es obligatoria.</small>
+          }
+        </div>
+
+        <!-- perfil (usuario por defecto, modificable a administrador) -->
+        <div class="campo-grupo">
+          <label for="perfil">Perfil de Cuenta</label>
+          <select id="perfil" formControlName="perfil">
+            <option value="usuario">Usuario</option>
+            <option value="administrador">Administrador</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- descripcion breve -->
+      <div class="campo-grupo">
+        <label for="descripcionBreve">Descripción Breve</label>
+        <textarea
+          id="descripcionBreve"
+          rows="3"
+          formControlName="descripcionBreve"
+          placeholder="Contá brevemente algo sobre vos..."
+          [class.input-invalido]="tieneError('descripcionBreve')"
+        ></textarea>
+        @if (tieneError('descripcionBreve', 'required')) {
+          <small class="mensaje-error">La descripción breve es obligatoria.</small>
+        }
+      </div>
+
+      <!-- imagen de perfil -->
+      <div class="campo-grupo">
+        <label for="fotoPerfil">Imagen de Perfil</label>
+        <div class="archivo-selector">
+          <input
+            id="fotoPerfil"
+            type="file"
+            accept="image/*"
+            (change)="alSeleccionarArchivo($event)"
+          />
+          @if (vistaPreviaUrl(); as preview) {
+            <img [src]="preview" alt="Vista previa" class="avatar-preview" />
+          }
+        </div>
+        @if (archivoTocado() && !archivoImagen()) {
+          <small class="mensaje-error">Debés seleccionar una imagen de perfil.</small>
+        }
+      </div>
+
+      <button type="submit" class="btn-primario" [disabled]="cargando()">
+        @if (cargando()) {
+          Registrando usuario...
+        } @else {
+          Registrarse
+        }
+      </button>
+    </form>
+
+    <div class="registro-pie">
+      <span>¿Ya tenés una cuenta?</span>
+      <a routerLink="/login">Iniciá sesión</a>
+    </div>
+  </div>
+</section>
+
