@@ -20,18 +20,149 @@
     }
   </header>
 
-  <div class="muro-estado-inicial">
-    <img src="logo.png" alt="Emblema Fingolface" class="emblema-muro" />
-    <h2>Salón de las Publicaciones</h2>
-    <p>
-      Bienvenido a Fingolface. En este salón se reúnen los pergaminos y
-      publicaciones recientes de todos los miembros registrados del reino.
-    </p>
-    @if (!authService.usuarioActual()) {
-      <div class="acciones-invitado">
-        <a routerLink="/login" class="btn-primario">Iniciar Sesión</a>
-        <a routerLink="/registro" class="btn-secundario">Crear Cuenta</a>
-      </div>
-    }
+  <!-- formulario para crear nueva publicacion (solo si hay sesion activa) -->
+  @if (authService.usuarioActual()) {
+    <div class="nueva-pub-tarjeta">
+      <h2>Crear nueva publicación</h2>
+      <form
+        [formGroup]="formularioPublicacion"
+        (ngSubmit)="crearPublicacion()"
+        novalidate
+      >
+        <div class="campo-grupo">
+          <label for="titulo">Título</label>
+          <input
+            id="titulo"
+            type="text"
+            formControlName="titulo"
+            placeholder="Título de tu publicación..."
+          />
+        </div>
+
+        <div class="campo-grupo">
+          <label for="descripcion">Mensaje / Descripción</label>
+          <textarea
+            id="descripcion"
+            rows="3"
+            formControlName="descripcion"
+            placeholder="¿Qué querés compartir con la comunidad?"
+          ></textarea>
+        </div>
+
+        <div class="nueva-pub-acciones">
+          <div class="selector-imagen">
+            <label for="imagenPub" class="btn-adjuntar">
+              + Imagen opcional
+            </label>
+            <input
+              id="imagenPub"
+              type="file"
+              accept="image/*"
+              (change)="alSeleccionarImagen($event)"
+            />
+
+            @if (vistaPreviaUrl(); as preview) {
+              <div class="preview-chip">
+                <img [src]="preview" alt="Preview" />
+                <button
+                  type="button"
+                  (click)="quitarImagenSeleccionada()"
+                  title="Quitar imagen"
+                >
+                  ✕
+                </button>
+              </div>
+            }
+          </div>
+
+          <button type="submit" class="btn-publicar" [disabled]="publicando()">
+            @if (publicando()) {
+              Publicando...
+            } @else {
+              Publicar
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  } @else {
+    <div class="banner-invitado">
+      <span>Iniciá sesión para publicar y reaccionar con Me gusta.</span>
+      <a routerLink="/login" class="btn-primario-chico">Iniciar Sesión</a>
+    </div>
+  }
+
+  <!-- barra de ordenamiento (por fecha por defecto o por cantidad de me gusta) -->
+  <div class="barra-controles">
+    <span class="total-contador">
+      {{ totalPublicaciones() }} publicaciones activas
+    </span>
+
+    <div class="orden-selector">
+      <span>Ordenar por:</span>
+      <button
+        type="button"
+        [class.activo]="ordenarPor() === 'fecha'"
+        (click)="cambiarOrden('fecha')"
+      >
+        Más recientes
+      </button>
+      <button
+        type="button"
+        [class.activo]="ordenarPor() === 'likes'"
+        (click)="cambiarOrden('likes')"
+      >
+        Más Me gusta
+      </button>
+    </div>
   </div>
+
+  <!-- listado de publicaciones usando el componente hijo -->
+  @if (cargandoListado()) {
+    <div class="estado-vacio">
+      <p>Cargando publicaciones...</p>
+    </div>
+  } @else if (publicaciones().length === 0) {
+    <div class="estado-vacio">
+      <img src="logo.png" alt="Emblema Fingolface" class="emblema-muro" />
+      <h3>Aún no hay publicaciones</h3>
+      <p>¡Sé el primero en compartir una publicación en el salón!</p>
+    </div>
+  } @else {
+    <div class="lista-publicaciones">
+      @for (item of publicaciones(); track item._id) {
+        <app-publicacion-card
+          [publicacion]="item"
+          [usuarioActualId]="authService.usuarioActual()?._id || null"
+          (toggleLike)="alternarMeGusta($event)"
+          (eliminar)="eliminarPublicacion($event)"
+        />
+      }
+    </div>
+
+    <!-- controles de paginacion -->
+    <div class="paginacion-barra">
+      <button
+        type="button"
+        class="btn-pagina"
+        [disabled]="!hayPaginaAnterior()"
+        (click)="paginaAnterior()"
+      >
+        « Anterior
+      </button>
+
+      <span class="pagina-info">
+        Página {{ paginaActual() }} de {{ totalPaginas() }}
+      </span>
+
+      <button
+        type="button"
+        class="btn-pagina"
+        [disabled]="!hayPaginaSiguiente()"
+        (click)="paginaSiguiente()"
+      >
+        Siguiente »
+      </button>
+    </div>
+  }
 </section>
