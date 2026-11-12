@@ -1,0 +1,86 @@
+<article class="pub-tarjeta">
+  <!-- encabezado con datos del autor y fecha -->
+  <header class="pub-encabezado">
+    <div class="pub-autor">
+      <img
+        [src]="authService.obtenerUrlImagen(publicacion().usuario.fotoPerfilUrl)"
+        [alt]="publicacion().usuario.nombreUsuario"
+        class="pub-avatar"
+      />
+      <div class="pub-autor-info">
+        <div class="nombre-linea">
+          <strong>
+            {{ publicacion().usuario.nombre }} {{ publicacion().usuario.apellido }}
+          </strong>
+          <span class="pub-arroba">&#64;{{ publicacion().usuario.nombreUsuario }}</span>
+        </div>
+        <time class="pub-fecha">
+          {{ publicacion().createdAt | date: 'dd/MM/yyyy HH:mm' }}
+        </time>
+      </div>
+    </div>
+
+    <!-- boton eliminar visible para las publicaciones propias -->
+    @if (esPropia()) {
+      @if (!confirmandoEliminacion()) {
+        <button
+          type="button"
+          class="btn-icono-eliminar"
+          title="Eliminar mi publicación"
+          (click)="pedirConfirmacionEliminar()"
+        >
+          Eliminar
+        </button>
+      } @else {
+        <div class="confirmacion-inline">
+          <span>¿Borrar?</span>
+          <button
+            type="button"
+            class="btn-confirmar-si"
+            (click)="confirmarEliminar()"
+          >
+            Sí
+          </button>
+          <button
+            type="button"
+            class="btn-confirmar-no"
+            (click)="cancelarEliminar()"
+          >
+            No
+          </button>
+        </div>
+      }
+    }
+  </header>
+
+  <!-- cuerpo con titulo, descripcion e imagen opcional -->
+  <div class="pub-cuerpo">
+    <h3 class="pub-titulo">{{ publicacion().titulo }}</h3>
+    <p class="pub-descripcion">{{ publicacion().descripcion }}</p>
+
+    @if (publicacion().imagenUrl; as imgUrl) {
+      <div class="pub-imagen-contenedor">
+        <img
+          [src]="authService.obtenerUrlImagen(imgUrl)"
+          [alt]="publicacion().titulo"
+          class="pub-imagen"
+        />
+      </div>
+    }
+  </div>
+
+  <!-- pie de la tarjeta con el boton de me gusta -->
+  <footer class="pub-pie">
+    <button
+      type="button"
+      class="btn-like"
+      [class.like-activo]="dioMeGusta()"
+      (click)="alClickearMeGusta()"
+    >
+      <span class="icono-corazon">{{ dioMeGusta() ? '♥' : '♡' }}</span>
+      <span>Me gusta</span>
+      <span class="contador-likes">{{ publicacion().cantidadLikes }}</span>
+    </button>
+  </footer>
+</article>
+
