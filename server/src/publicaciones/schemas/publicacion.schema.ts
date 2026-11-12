@@ -15,8 +15,8 @@ export class Publicacion {
   @Prop({ required: true, trim: true })
   descripcion: string;
 
-  // la imagen es opcional al crear una publicacion
-  @Prop({ default: null })
+  // la imagen es opcional al crear una publicacion (indicamos type: String explicitamente)
+  @Prop({ type: String, default: null })
   imagenUrl: string | null;
 
   // referencia al usuario creador para poder usar populate()
@@ -37,4 +37,3 @@ export class Publicacion {
 }
 
 export const PublicacionSchema = SchemaFactory.createForClass(Publicacion);
-
