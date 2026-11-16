@@ -1,4 +1,11 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  OnDestroy,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
@@ -14,7 +21,7 @@ import { PublicacionCardComponent } from '../../components/publicacion-card/publ
   templateUrl: './publicaciones.html',
   styleUrl: './publicaciones.scss',
 })
-export class PublicacionesComponent implements OnInit {
+export class PublicacionesComponent implements OnInit, OnDestroy {
   private readonly fb = inject(FormBuilder);
   readonly authService = inject(AuthService);
   private readonly publicacionesService = inject(PublicacionesService);
@@ -32,8 +39,13 @@ export class PublicacionesComponent implements OnInit {
   readonly archivoImagen = signal<File | null>(null);
   readonly vistaPreviaUrl = signal<string | null>(null);
 
+  // mapa de publicaciones cuyo pedido de like esta en curso para bloquear doble clic
+  readonly likesEnCurso = signal<Record<string, boolean>>({});
+
   // calculos reactivos para los botones de paginacion
-  readonly paginaActual = computed(() => Math.floor(this.offset() / this.limit) + 1);
+  readonly paginaActual = computed(
+    () => Math.floor(this.offset() / this.limit) + 1,
+  );
   readonly totalPaginas = computed(() =>
     Math.max(1, Math.ceil(this.totalPublicaciones() / this.limit)),
   );
@@ -50,6 +62,19 @@ export class PublicacionesComponent implements OnInit {
 
   ngOnInit(): void {
     this.cargarPublicaciones();
+  }
+
+  ngOnDestroy(): void {
+    // liberamos la object url de memoria al destruir el componente
+    this.revocarVistaPrevia();
+  }
+
+  private revocarVistaPrevia(): void {
+    const urlActual = this.vistaPreviaUrl();
+    if (urlActual) {
+      URL.revokeObjectURL(urlActual);
+      this.vistaPreviaUrl.set(null);
+    }
   }
 
   cargarPublicaciones(): void {
@@ -106,8 +131,10 @@ export class PublicacionesComponent implements OnInit {
     const input = evento.target as HTMLInputElement;
     const archivo = input.files?.[0] || null;
 
+    this.revocarVistaPrevia();
+
     if (!archivo) {
-      this.quitarImagenSeleccionada();
+      this.archivoImagen.set(null);
       return;
     }
 
@@ -118,6 +145,7 @@ export class PublicacionesComponent implements OnInit {
         'error',
       );
       input.value = '';
+      this.archivoImagen.set(null);
       return;
     }
 
@@ -126,8 +154,8 @@ export class PublicacionesComponent implements OnInit {
   }
 
   quitarImagenSeleccionada(): void {
+    this.revocarVistaPrevia();
     this.archivoImagen.set(null);
-    this.vistaPreviaUrl.set(null);
   }
 
   crearPublicacion(): void {
@@ -195,6 +223,13 @@ export class PublicacionesComponent implements OnInit {
       return;
     }
 
+    // si ya hay una solicitud de like en curso para esta publicacion, ignoramos el clic
+    if (this.likesEnCurso()[publicacion._id]) {
+      return;
+    }
+
+    this.likesEnCurso.update((mapa) => ({ ...mapa, [publicacion._id]: true }));
+
     const yaDioLike = publicacion.likes.includes(usuario._id);
     const peticion$ = yaDioLike
       ? this.publicacionesService.quitarMeGusta(publicacion._id, usuario._id)
@@ -202,6 +237,10 @@ export class PublicacionesComponent implements OnInit {
 
     peticion$.subscribe({
       next: (respuesta) => {
+        this.likesEnCurso.update((mapa) => ({
+          ...mapa,
+          [publicacion._id]: false,
+        }));
         // si estamos ordenando por likes, recargamos para reflejar el nuevo orden
         if (this.ordenarPor() === 'likes') {
           this.cargarPublicaciones();
@@ -214,6 +253,10 @@ export class PublicacionesComponent implements OnInit {
         }
       },
       error: (err) => {
+        this.likesEnCurso.update((mapa) => ({
+          ...mapa,
+          [publicacion._id]: false,
+        }));
         const msg = err.error?.message || 'No se pudo procesar tu reacción.';
         this.modalService.mostrar('Aviso', msg, 'error');
       },

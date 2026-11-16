@@ -1,4 +1,11 @@
-import { Component, computed, inject, input, output, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { Publicacion } from '../../models/publicacion.interface';
 import { AuthService } from '../../services/auth.service';
@@ -13,9 +20,11 @@ import { AuthService } from '../../services/auth.service';
 export class PublicacionCardComponent {
   readonly authService = inject(AuthService);
 
-  // recibimos la publicacion y el id del usuario actual desde el componente padre
+  // recibimos la publicacion, el usuario actual, el estado de carga de like y si mostramos comentarios
   readonly publicacion = input.required<Publicacion>();
   readonly usuarioActualId = input<string | null>(null);
+  readonly procesandoLike = input<boolean>(false);
+  readonly mostrarComentarios = input<boolean>(false);
 
   // eventos que emitimos hacia el componente padre
   readonly toggleLike = output<Publicacion>();
@@ -43,6 +52,9 @@ export class PublicacionCardComponent {
   });
 
   alClickearMeGusta(): void {
+    if (this.procesandoLike()) {
+      return;
+    }
     this.toggleLike.emit(this.publicacion());
   }
 
@@ -59,4 +71,3 @@ export class PublicacionCardComponent {
     this.eliminar.emit(this.publicacion()._id);
   }
 }
-

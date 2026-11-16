@@ -6,6 +6,14 @@ export type AutorPublicacion = Pick<
   '_id' | 'nombre' | 'apellido' | 'nombreUsuario' | 'fotoPerfilUrl' | 'perfil'
 >;
 
+// estructura de lectura para los comentarios asociados a una publicacion
+export interface ComentarioPublicacion {
+  _id?: string;
+  usuario?: AutorPublicacion;
+  mensaje: string;
+  createdAt?: string;
+}
+
 // estructura de una publicacion devuelta por el backend
 export interface Publicacion {
   _id: string;
@@ -15,6 +23,7 @@ export interface Publicacion {
   usuario: AutorPublicacion;
   likes: string[];
   cantidadLikes: number;
+  comentarios?: ComentarioPublicacion[];
   activo: boolean;
   createdAt: string;
   updatedAt?: string;
@@ -27,4 +36,3 @@ export interface RespuestaListadoPublicaciones {
   offset: number;
   limit: number;
 }
-

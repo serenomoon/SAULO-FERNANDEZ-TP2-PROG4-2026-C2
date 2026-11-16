@@ -19,9 +19,10 @@ export class MiPerfilComponent implements OnInit {
   private readonly publicacionesService = inject(PublicacionesService);
   private readonly modalService = inject(ModalService);
 
-  // guardamos las ultimas 3 publicaciones del usuario logueado
+  // guardamos las ultimas 3 publicaciones del usuario logueado junto con sus comentarios
   readonly ultimasPublicaciones = signal<Publicacion[]>([]);
   readonly cargandoPublicaciones = signal(false);
+  readonly likesEnCurso = signal<Record<string, boolean>>({});
 
   ngOnInit(): void {
     this.cargarMisUltimasPublicaciones();
@@ -58,6 +59,12 @@ export class MiPerfilComponent implements OnInit {
       return;
     }
 
+    if (this.likesEnCurso()[publicacion._id]) {
+      return;
+    }
+
+    this.likesEnCurso.update((mapa) => ({ ...mapa, [publicacion._id]: true }));
+
     const yaDioLike = publicacion.likes.includes(usuario._id);
     const peticion$ = yaDioLike
       ? this.publicacionesService.quitarMeGusta(publicacion._id, usuario._id)
@@ -65,6 +72,10 @@ export class MiPerfilComponent implements OnInit {
 
     peticion$.subscribe({
       next: (respuesta) => {
+        this.likesEnCurso.update((mapa) => ({
+          ...mapa,
+          [publicacion._id]: false,
+        }));
         this.ultimasPublicaciones.update((lista) =>
           lista.map((item) =>
             item._id === publicacion._id ? respuesta.publicacion : item,
@@ -72,6 +83,10 @@ export class MiPerfilComponent implements OnInit {
         );
       },
       error: (err) => {
+        this.likesEnCurso.update((mapa) => ({
+          ...mapa,
+          [publicacion._id]: false,
+        }));
         const msg = err.error?.message || 'No se pudo actualizar el Me gusta.';
         this.modalService.mostrar('Aviso', msg, 'error');
       },

@@ -134,6 +134,7 @@
         <app-publicacion-card
           [publicacion]="item"
           [usuarioActualId]="authService.usuarioActual()?._id || null"
+          [procesandoLike]="!!likesEnCurso()[item._id]"
           (toggleLike)="alternarMeGusta($event)"
           (eliminar)="eliminarPublicacion($event)"
         />

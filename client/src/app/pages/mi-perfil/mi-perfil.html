@@ -45,7 +45,7 @@
         </div>
       </div>
 
-      <!-- seccion de las ultimas 3 publicaciones del usuario (requerido en sprint 2) -->
+      <!-- seccion de las ultimas 3 publicaciones del usuario y sus comentarios (sprint 2) -->
       <div class="mis-publicaciones-seccion">
         <div class="seccion-titulo">
           <h2>Mis últimas 3 publicaciones</h2>
@@ -66,6 +66,8 @@
               <app-publicacion-card
                 [publicacion]="pub"
                 [usuarioActualId]="usuario._id"
+                [procesandoLike]="!!likesEnCurso()[pub._id]"
+                [mostrarComentarios]="true"
                 (toggleLike)="alternarMeGusta($event)"
                 (eliminar)="eliminarPublicacion($event)"
               />

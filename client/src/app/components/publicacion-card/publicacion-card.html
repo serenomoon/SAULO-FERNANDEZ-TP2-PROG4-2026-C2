@@ -69,12 +69,13 @@
     }
   </div>
 
-  <!-- pie de la tarjeta con el boton de me gusta -->
+  <!-- pie de la tarjeta con el boton de me gusta (deshabilitado mientras la solicitud esta en curso) -->
   <footer class="pub-pie">
     <button
       type="button"
       class="btn-like"
       [class.like-activo]="dioMeGusta()"
+      [disabled]="procesandoLike()"
       (click)="alClickearMeGusta()"
     >
       <span class="icono-corazon">{{ dioMeGusta() ? '♥' : '♡' }}</span>
@@ -82,5 +83,33 @@
       <span class="contador-likes">{{ publicacion().cantidadLikes }}</span>
     </button>
   </footer>
-</article>
 
+  <!-- lectura de comentarios asociados (visible en mi perfil para las ultimas 3 publicaciones) -->
+  @if (mostrarComentarios()) {
+    <section class="pub-comentarios">
+      <h4 class="comentarios-titulo">
+        Comentarios ({{ publicacion().comentarios?.length || 0 }})
+      </h4>
+
+      @if (publicacion().comentarios?.length) {
+        <ul class="comentarios-lista">
+          @for (com of publicacion().comentarios; track com._id || $index) {
+            <li class="comentario-item">
+              <div class="comentario-cabecera">
+                <strong>
+                  &#64;{{ com.usuario?.nombreUsuario || 'usuario' }}
+                </strong>
+                @if (com.createdAt) {
+                  <span>{{ com.createdAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+                }
+              </div>
+              <p>{{ com.mensaje }}</p>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="sin-comentarios">Sin comentarios en esta publicación.</p>
+      }
+    </section>
+  }
+</article>
