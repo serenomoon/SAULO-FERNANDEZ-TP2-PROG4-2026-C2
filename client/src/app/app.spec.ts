@@ -5,8 +5,9 @@ import { vi } from 'vitest';
 import { App } from './app';
 import { routes } from './app.routes';
 import { RegistroComponent } from './pages/registro/registro';
+import { PublicacionesComponent } from './pages/publicaciones/publicaciones';
 
-describe('App y Pruebas del Sprint 1', () => {
+describe('App y Pruebas del Sprint 1 y 2', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
@@ -31,7 +32,7 @@ describe('App y Pruebas del Sprint 1', () => {
     expect(links.length).toBe(4);
   });
 
-  it('debe navegar correctamente por las cuatro rutas del sprint 1', async () => {
+  it('debe navegar correctamente por las cuatro rutas', async () => {
     const fixture = TestBed.createComponent(App);
     const router = TestBed.inject(Router);
     await fixture.whenStable();
@@ -48,7 +49,9 @@ describe('App y Pruebas del Sprint 1', () => {
       .spyOn(URL, 'createObjectURL')
       .mockReturnValueOnce('blob:foto-1')
       .mockReturnValueOnce('blob:foto-2');
-    const revokeSpy = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    const revokeSpy = vi
+      .spyOn(URL, 'revokeObjectURL')
+      .mockImplementation(() => {});
 
     const fixture = TestBed.createComponent(RegistroComponent);
     const componente = fixture.componentInstance;
@@ -73,6 +76,38 @@ describe('App y Pruebas del Sprint 1', () => {
 
     fixture.destroy();
     expect(revokeSpy).toHaveBeenCalledWith('blob:foto-2');
+
+    createSpy.mockRestore();
+    revokeSpy.mockRestore();
+  });
+
+  it('debe revocar las Object URLs al reemplazar, quitar o destruir la imagen en PublicacionesComponent', () => {
+    const createSpy = vi
+      .spyOn(URL, 'createObjectURL')
+      .mockReturnValueOnce('blob:pub-1')
+      .mockReturnValueOnce('blob:pub-2');
+    const revokeSpy = vi
+      .spyOn(URL, 'revokeObjectURL')
+      .mockImplementation(() => {});
+
+    const fixture = TestBed.createComponent(PublicacionesComponent);
+    const componente = fixture.componentInstance;
+
+    const img1 = new File(['img1'], 'post1.png', { type: 'image/png' });
+    const img2 = new File(['img2'], 'post2.png', { type: 'image/png' });
+
+    componente.alSeleccionarImagen({
+      target: { files: [img1], value: 'post1.png' },
+    } as unknown as Event);
+    expect(componente.vistaPreviaUrl()).toBe('blob:pub-1');
+
+    componente.alSeleccionarImagen({
+      target: { files: [img2], value: 'post2.png' },
+    } as unknown as Event);
+    expect(revokeSpy).toHaveBeenCalledWith('blob:pub-1');
+
+    componente.quitarImagenSeleccionada();
+    expect(revokeSpy).toHaveBeenCalledWith('blob:pub-2');
 
     createSpy.mockRestore();
     revokeSpy.mockRestore();

@@ -8,6 +8,8 @@ import { AppController } from '../src/app.controller';
 import { AppService } from '../src/app.service';
 import { AuthController } from '../src/auth/auth.controller';
 import { AuthService } from '../src/auth/auth.service';
+import { PublicacionesController } from '../src/publicaciones/publicaciones.controller';
+import { PublicacionesService } from '../src/publicaciones/publicaciones.service';
 import { UsuariosService } from '../src/usuarios/usuarios.service';
 import { CloudinaryService } from '../src/cloudinary/cloudinary.service';
 import { PerfilUsuario } from '../src/usuarios/schemas/usuario.schema';
@@ -17,14 +19,17 @@ describe('Contratos HTTP y Pruebas de Humo (e2e)', () => {
   let usuariosEnMemoria: any[] = [];
 
   const usuariosServiceMock = {
-    buscarPorCorreo: vi.fn(async (correo: string) =>
-      usuariosEnMemoria.find((u) => u.correo === correo.toLowerCase().trim()) ||
-      null,
+    buscarPorCorreo: vi.fn(
+      async (correo: string) =>
+        usuariosEnMemoria.find(
+          (u) => u.correo === correo.toLowerCase().trim(),
+        ) || null,
     ),
-    buscarPorNombreUsuario: vi.fn(async (nombreUsuario: string) =>
-      usuariosEnMemoria.find(
-        (u) => u.nombreUsuario === nombreUsuario.toLowerCase().trim(),
-      ) || null,
+    buscarPorNombreUsuario: vi.fn(
+      async (nombreUsuario: string) =>
+        usuariosEnMemoria.find(
+          (u) => u.nombreUsuario === nombreUsuario.toLowerCase().trim(),
+        ) || null,
     ),
     buscarPorIdentificador: vi.fn(async (id: string) => {
       const limpio = id.toLowerCase().trim();
@@ -34,6 +39,10 @@ describe('Contratos HTTP y Pruebas de Humo (e2e)', () => {
         ) || null
       );
     }),
+    buscarPorId: vi.fn(
+      async (id: string) =>
+        usuariosEnMemoria.find((u) => u._id === id) || null,
+    ),
     crear: vi.fn(async (datos: any) => {
       const creado = {
         _id: '507f1f77bcf86cd799439011',
@@ -50,6 +59,28 @@ describe('Contratos HTTP y Pruebas de Humo (e2e)', () => {
     }),
   };
 
+  const publicacionesServiceMock = {
+    listar: vi.fn(async ({ offset = 0, limit = 5 }) => ({
+      publicaciones: [],
+      total: 0,
+      offset,
+      limit,
+    })),
+    validarUsuarioActivo: vi.fn(async () => ({
+      _id: '507f1f77bcf86cd799439011',
+      activo: true,
+    })),
+    crear: vi.fn(async (dto: any, imagenUrl: string | null) => ({
+      _id: '507f1f77bcf86cd799439099',
+      ...dto,
+      imagenUrl,
+      likes: [],
+      cantidadLikes: 0,
+      comentarios: [],
+      activo: true,
+    })),
+  };
+
   const cloudinaryServiceMock = {
     subirImagen: vi.fn(
       async () => 'https://res.cloudinary.com/demo/image/upload/perfil.png',
@@ -61,11 +92,12 @@ describe('Contratos HTTP y Pruebas de Humo (e2e)', () => {
     vi.clearAllMocks();
 
     const moduleFixture: TestingModule = await Test.createTestingModule({
-      controllers: [AppController, AuthController],
+      controllers: [AppController, AuthController, PublicacionesController],
       providers: [
         AppService,
         AuthService,
         { provide: UsuariosService, useValue: usuariosServiceMock },
+        { provide: PublicacionesService, useValue: publicacionesServiceMock },
         { provide: CloudinaryService, useValue: cloudinaryServiceMock },
       ],
     }).compile();
@@ -93,13 +125,11 @@ describe('Contratos HTTP y Pruebas de Humo (e2e)', () => {
   });
 
   it('POST /auth/registro y POST /auth/login deben respetar los contratos 201, 200, 400 y 401', async () => {
-    // 1. 400 Bad Request si faltan datos en el registro
     await request(app.getHttpServer())
       .post('/auth/registro')
       .send({ correo: 'invalido' })
       .expect(400);
 
-    // 2. 200 OK en login con credenciales validas y 401 Unauthorized con clave erronea
     const passwordHash = await bcrypt.hash('Ringil123', 10);
     usuariosEnMemoria.push({
       _id: '507f1f77bcf86cd799439011',
@@ -121,5 +151,16 @@ describe('Contratos HTTP y Pruebas de Humo (e2e)', () => {
       .post('/auth/login')
       .send({ identificador: 'fingolfin', password: 'ClaveIncorrecta1' })
       .expect(401);
+  });
+
+  it('GET /publicaciones y POST /publicaciones deben responder 200 y validar 400 en alta invalida', async () => {
+    await request(app.getHttpServer())
+      .get('/publicaciones?ordenarPor=likes&offset=0&limit=4')
+      .expect(200);
+
+    await request(app.getHttpServer())
+      .post('/publicaciones')
+      .send({ titulo: '' })
+      .expect(400);
   });
 });
