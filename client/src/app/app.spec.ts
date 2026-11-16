@@ -1,24 +1,80 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
+import { vi } from 'vitest';
 import { App } from './app';
+import { routes } from './app.routes';
+import { RegistroComponent } from './pages/registro/registro';
 
-describe('App', () => {
+describe('App y Pruebas del Sprint 1', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-    })
-      .compileComponents();
+      providers: [provideRouter(routes), provideHttpClient()],
+    }).compileComponents();
   });
 
-  it('should create the app', () => {
+  it('debe crear la aplicacion correctamente', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;
     expect(app).toBeTruthy();
   });
 
-  it('should render title', async () => {
+  it('debe renderizar la barra de navegacion con la marca Fingolface y los 4 enlaces', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, client');
+    expect(compiled.querySelector('.marca-texto')?.textContent).toContain(
+      'Fingolface',
+    );
+    const links = compiled.querySelectorAll('.navbar-links a');
+    expect(links.length).toBe(4);
+  });
+
+  it('debe navegar correctamente por las cuatro rutas del sprint 1', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await fixture.whenStable();
+
+    for (const ruta of ['/login', '/registro', '/publicaciones', '/mi-perfil']) {
+      await router.navigateByUrl(ruta);
+      await fixture.whenStable();
+      expect(router.url).toBe(ruta);
+    }
+  });
+
+  it('debe revocar las Object URLs al reemplazar la foto o destruir el componente de registro', () => {
+    const createSpy = vi
+      .spyOn(URL, 'createObjectURL')
+      .mockReturnValueOnce('blob:foto-1')
+      .mockReturnValueOnce('blob:foto-2');
+    const revokeSpy = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+
+    const fixture = TestBed.createComponent(RegistroComponent);
+    const componente = fixture.componentInstance;
+
+    const archivo1 = new File(['contenido1'], 'avatar1.png', {
+      type: 'image/png',
+    });
+    const archivo2 = new File(['contenido2'], 'avatar2.png', {
+      type: 'image/png',
+    });
+
+    componente.alSeleccionarArchivo({
+      target: { files: [archivo1], value: 'avatar1.png' },
+    } as unknown as Event);
+    expect(componente.vistaPreviaUrl()).toBe('blob:foto-1');
+
+    componente.alSeleccionarArchivo({
+      target: { files: [archivo2], value: 'avatar2.png' },
+    } as unknown as Event);
+    expect(revokeSpy).toHaveBeenCalledWith('blob:foto-1');
+    expect(componente.vistaPreviaUrl()).toBe('blob:foto-2');
+
+    fixture.destroy();
+    expect(revokeSpy).toHaveBeenCalledWith('blob:foto-2');
+
+    createSpy.mockRestore();
+    revokeSpy.mockRestore();
   });
 });
