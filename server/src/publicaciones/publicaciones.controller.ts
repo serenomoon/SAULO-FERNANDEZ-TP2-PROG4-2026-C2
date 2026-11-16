@@ -50,6 +50,11 @@ export class PublicacionesController {
     @Body() crearPublicacionDto: CrearPublicacionDto,
     @UploadedFile() archivo?: Express.Multer.File,
   ) {
+    // validamos primero que el usuario exista y este activo para no subir imagenes huerfanas
+    await this.publicacionesService.validarUsuarioActivo(
+      crearPublicacionDto.usuarioId,
+    );
+
     let imagenUrl: string | null = null;
 
     // si el usuario adjunto una imagen, la subimos a cloudinary
@@ -96,7 +101,9 @@ export class PublicacionesController {
   ) {
     const usuarioId = usuarioIdQuery || usuarioIdBody;
     if (!usuarioId) {
-      throw new BadRequestException('debes indicar el usuario que solicita eliminar');
+      throw new BadRequestException(
+        'debes indicar el usuario que solicita eliminar',
+      );
     }
     return this.publicacionesService.eliminarLogico(id, usuarioId);
   }
@@ -111,7 +118,10 @@ export class PublicacionesController {
     if (!usuarioId) {
       throw new BadRequestException('debes indicar el usuario que da me gusta');
     }
-    const publicacion = await this.publicacionesService.darMeGusta(id, usuarioId);
+    const publicacion = await this.publicacionesService.darMeGusta(
+      id,
+      usuarioId,
+    );
     return {
       mensaje: 'me gusta registrado',
       publicacion,
@@ -127,7 +137,9 @@ export class PublicacionesController {
   ) {
     const usuarioId = usuarioIdQuery || usuarioIdBody;
     if (!usuarioId) {
-      throw new BadRequestException('debes indicar el usuario que quita el me gusta');
+      throw new BadRequestException(
+        'debes indicar el usuario que quita el me gusta',
+      );
     }
     const publicacion = await this.publicacionesService.quitarMeGusta(
       id,
