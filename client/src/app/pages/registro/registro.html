@@ -118,29 +118,18 @@
         </div>
       </div>
 
-      <div class="grilla-dos-columnas">
-        <!-- fecha de nacimiento -->
-        <div class="campo-grupo">
-          <label for="fechaNacimiento">Fecha de Nacimiento</label>
-          <input
-            id="fechaNacimiento"
-            type="date"
-            formControlName="fechaNacimiento"
-            [class.input-invalido]="tieneError('fechaNacimiento')"
-          />
-          @if (tieneError('fechaNacimiento', 'required')) {
-            <small class="mensaje-error">La fecha de nacimiento es obligatoria.</small>
-          }
-        </div>
-
-        <!-- perfil (usuario por defecto, modificable a administrador) -->
-        <div class="campo-grupo">
-          <label for="perfil">Perfil de Cuenta</label>
-          <select id="perfil" formControlName="perfil">
-            <option value="usuario">Usuario</option>
-            <option value="administrador">Administrador</option>
-          </select>
-        </div>
+      <!-- fecha de nacimiento -->
+      <div class="campo-grupo">
+        <label for="fechaNacimiento">Fecha de Nacimiento</label>
+        <input
+          id="fechaNacimiento"
+          type="date"
+          formControlName="fechaNacimiento"
+          [class.input-invalido]="tieneError('fechaNacimiento')"
+        />
+        @if (tieneError('fechaNacimiento', 'required')) {
+          <small class="mensaje-error">La fecha de nacimiento es obligatoria.</small>
+        }
       </div>
 
       <!-- descripcion breve -->
@@ -192,4 +181,3 @@
     </div>
   </div>
 </section>
-

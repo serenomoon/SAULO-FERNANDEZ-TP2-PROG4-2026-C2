@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnDestroy, inject, signal } from '@angular/core';
 import {
   AbstractControl,
   FormBuilder,
@@ -30,7 +30,7 @@ const passwordsCoincidenValidator: ValidatorFn = (
   templateUrl: './registro.html',
   styleUrl: './registro.scss',
 })
-export class RegistroComponent {
+export class RegistroComponent implements OnDestroy {
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
   private readonly modalService = inject(ModalService);
@@ -41,7 +41,7 @@ export class RegistroComponent {
   readonly vistaPreviaUrl = signal<string | null>(null);
   readonly archivoTocado = signal(false);
 
-  // formulario reactivo con todos los campos exigidos en el sprint 1
+  // formulario reactivo de registro publico (el perfil queda fijo como 'usuario' en el backend)
   readonly formularioRegistro = this.fb.nonNullable.group(
     {
       nombre: ['', [Validators.required, Validators.minLength(2)]],
@@ -59,10 +59,22 @@ export class RegistroComponent {
       repetirPassword: ['', [Validators.required]],
       fechaNacimiento: ['', [Validators.required]],
       descripcionBreve: ['', [Validators.required, Validators.maxLength(250)]],
-      perfil: ['usuario', [Validators.required]],
     },
     { validators: [passwordsCoincidenValidator] },
   );
+
+  ngOnDestroy(): void {
+    // liberamos la object url de memoria al destruir el componente
+    this.revocarVistaPrevia();
+  }
+
+  private revocarVistaPrevia(): void {
+    const urlActual = this.vistaPreviaUrl();
+    if (urlActual) {
+      URL.revokeObjectURL(urlActual);
+      this.vistaPreviaUrl.set(null);
+    }
+  }
 
   // captura el archivo seleccionado en el input type="file"
   alSeleccionarArchivo(evento: Event): void {
@@ -70,9 +82,11 @@ export class RegistroComponent {
     const input = evento.target as HTMLInputElement;
     const archivo = input.files?.[0] || null;
 
+    // antes de asignar o limpiar, revocamos cualquier vista previa anterior
+    this.revocarVistaPrevia();
+
     if (!archivo) {
       this.archivoImagen.set(null);
-      this.vistaPreviaUrl.set(null);
       return;
     }
 
@@ -84,7 +98,6 @@ export class RegistroComponent {
       );
       input.value = '';
       this.archivoImagen.set(null);
-      this.vistaPreviaUrl.set(null);
       return;
     }
 
@@ -131,7 +144,6 @@ export class RegistroComponent {
     formData.append('password', valores.password);
     formData.append('fechaNacimiento', valores.fechaNacimiento);
     formData.append('descripcionBreve', valores.descripcionBreve.trim());
-    formData.append('perfil', valores.perfil);
     formData.append('fotoPerfil', this.archivoImagen() as File);
 
     this.cargando.set(true);
@@ -139,6 +151,7 @@ export class RegistroComponent {
     this.authService.registrar(formData).subscribe({
       next: () => {
         this.cargando.set(false);
+        this.revocarVistaPrevia();
         this.modalService.mostrar(
           '¡Cuenta creada!',
           'Tu registro se completó con éxito. Ahora podés iniciar sesión.',
@@ -156,4 +169,3 @@ export class RegistroComponent {
     });
   }
 }
-

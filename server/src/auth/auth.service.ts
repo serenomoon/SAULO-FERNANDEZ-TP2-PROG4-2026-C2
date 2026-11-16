@@ -5,7 +5,10 @@ import {
 } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { UsuariosService } from '../usuarios/usuarios.service';
-import { PerfilUsuario, UsuarioDocument } from '../usuarios/schemas/usuario.schema';
+import {
+  PerfilUsuario,
+  UsuarioDocument,
+} from '../usuarios/schemas/usuario.schema';
 import { RegistroDto } from './dto/registro.dto';
 import { LoginDto } from './dto/login.dto';
 
@@ -16,43 +19,49 @@ export class AuthService {
     private readonly usuariosService: UsuariosService,
   ) {}
 
-  // logica de negocio para registrar un usuario nuevo
-  async registrar(
-    registroDto: RegistroDto,
-    fotoPerfilUrl: string,
-  ): Promise<UsuarioDocument> {
-    // 1. verificamos que el correo no este en uso
-    const existeCorreo = await this.usuariosService.buscarPorCorreo(
-      registroDto.correo,
-    );
+  // valida que el correo y el nombre de usuario esten libres antes de subir la imagen a cloudinary
+  async validarDisponibilidad(
+    correo: string,
+    nombreUsuario: string,
+  ): Promise<void> {
+    const existeCorreo = await this.usuariosService.buscarPorCorreo(correo);
     if (existeCorreo) {
       throw new BadRequestException('el correo ingresado ya esta registrado');
     }
 
-    // 2. verificamos que el nombre de usuario no este en uso
-    const existeUsuario = await this.usuariosService.buscarPorNombreUsuario(
-      registroDto.nombreUsuario,
-    );
+    const existeUsuario =
+      await this.usuariosService.buscarPorNombreUsuario(nombreUsuario);
     if (existeUsuario) {
       throw new BadRequestException(
         'el nombre de usuario elegido ya esta en uso',
       );
     }
+  }
 
-    // 3. encriptamos la contrasena con bcrypt (10 rondas de sal)
+  // logica de negocio para registrar un usuario nuevo (fija el perfil como 'usuario')
+  async registrar(
+    registroDto: RegistroDto,
+    fotoPerfilUrl: string,
+  ): Promise<UsuarioDocument> {
+    await this.validarDisponibilidad(
+      registroDto.correo,
+      registroDto.nombreUsuario,
+    );
+
+    // encriptamos la contrasena con bcrypt (10 rondas de sal)
     const passwordHasheada = await bcrypt.hash(registroDto.password, 10);
 
-    // 4. guardamos el usuario en la base de datos
+    // en el registro publico el perfil queda fijo como 'usuario' por seguridad
     const nuevoUsuario = await this.usuariosService.crear({
-      nombre: registroDto.nombre,
-      apellido: registroDto.apellido,
+      nombre: registroDto.nombre.trim(),
+      apellido: registroDto.apellido.trim(),
       correo: registroDto.correo.toLowerCase().trim(),
       nombreUsuario: registroDto.nombreUsuario.toLowerCase().trim(),
       password: passwordHasheada,
       fechaNacimiento: new Date(registroDto.fechaNacimiento),
-      descripcionBreve: registroDto.descripcionBreve,
+      descripcionBreve: registroDto.descripcionBreve.trim(),
       fotoPerfilUrl,
-      perfil: (registroDto.perfil as PerfilUsuario) || PerfilUsuario.USUARIO,
+      perfil: PerfilUsuario.USUARIO,
     });
 
     return nuevoUsuario;
@@ -87,4 +96,3 @@ export class AuthService {
     return usuario;
   }
 }
-

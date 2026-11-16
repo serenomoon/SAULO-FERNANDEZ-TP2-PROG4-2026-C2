@@ -1,16 +1,13 @@
 import {
   IsDateString,
   IsEmail,
-  IsIn,
   IsNotEmpty,
-  IsOptional,
   IsString,
   Matches,
   MinLength,
 } from 'class-validator';
 
-// DTO : Data transfer object | objeto de transferencia de datos
-// molde de validacion para los datos que llegan en el registro
+// molde de validacion para los datos que llegan en el registro publico
 export class RegistroDto {
   @IsString({ message: 'el nombre debe ser un texto' })
   @IsNotEmpty({ message: 'el nombre es obligatorio' })
@@ -47,12 +44,4 @@ export class RegistroDto {
   @IsString({ message: 'la descripcion breve debe ser un texto' })
   @IsNotEmpty({ message: 'la descripcion breve es obligatoria' })
   descripcionBreve: string;
-
-  // opcional, por defecto en el schema es 'usuario'
-  @IsOptional()
-  @IsIn(['usuario', 'administrador'], {
-    message: 'el perfil debe ser usuario o administrador',
-  })
-  perfil?: string;
 }
-
