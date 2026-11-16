@@ -53,7 +53,13 @@ export class AuthController {
       throw new BadRequestException('la imagen de perfil es obligatoria');
     }
 
-    // subimos la imagen a cloudinary y obtenemos la url publica (https://res.cloudinary.com/...)
+    // 1. primero validamos correo y usuario duplicados para evitar subir imagenes huerfanas
+    await this.authService.validarDisponibilidad(
+      registroDto.correo,
+      registroDto.nombreUsuario,
+    );
+
+    // 2. recien cuando sabemos que los datos son validos, subimos la imagen a cloudinary
     const fotoPerfilUrl = await this.cloudinaryService.subirImagen(
       archivo,
       'red_social/perfiles',

@@ -1,7 +1,6 @@
 {
   "compilerOptions": {
     "module": "commonjs",
-    "moduleResolution": "node",
     "esModuleInterop": true,
     "declaration": true,
     "removeComments": true,
@@ -16,7 +15,6 @@
     "skipLibCheck": true,
     "strict": true,
     "strictPropertyInitialization": false,
-    "types": ["node"],
-    "ignoreDeprecations": "6.0"
+    "types": ["node"]
   }
 }
