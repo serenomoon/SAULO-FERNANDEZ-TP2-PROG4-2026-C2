@@ -1,0 +1,37 @@
+<section class="muro-contenedor">
+  <header class="muro-encabezado">
+    <div>
+      <h1>Crónicas de Fingolface</h1>
+      <p>Explorá las novedades y compartí tus hazañas en la Tierra Media</p>
+    </div>
+
+    @if (authService.usuarioActual(); as usuario) {
+      <a routerLink="/mi-perfil" class="usuario-resumen">
+        <img
+          [src]="authService.obtenerUrlImagen(usuario.fotoPerfilUrl)"
+          [alt]="usuario.nombreUsuario"
+          class="avatar-chico"
+        />
+        <div>
+          <strong>{{ usuario.nombre }} {{ usuario.apellido }}</strong>
+          <span>&#64;{{ usuario.nombreUsuario }}</span>
+        </div>
+      </a>
+    }
+  </header>
+
+  <div class="muro-estado-inicial">
+    <img src="logo.png" alt="Emblema Fingolface" class="emblema-muro" />
+    <h2>Salón de las Publicaciones</h2>
+    <p>
+      Bienvenido a Fingolface. En este salón se reúnen los pergaminos y
+      publicaciones recientes de todos los miembros registrados del reino.
+    </p>
+    @if (!authService.usuarioActual()) {
+      <div class="acciones-invitado">
+        <a routerLink="/login" class="btn-primario">Iniciar Sesión</a>
+        <a routerLink="/registro" class="btn-secundario">Crear Cuenta</a>
+      </div>
+    }
+  </div>
+</section>

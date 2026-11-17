@@ -1,0 +1,60 @@
+<section class="perfil-contenedor">
+  @if (authService.usuarioActual(); as usuario) {
+    <div class="perfil-tarjeta">
+      <div class="perfil-portada"></div>
+
+      <div class="perfil-cuerpo">
+        <div class="perfil-encabezado">
+          <img
+            [src]="authService.obtenerUrlImagen(usuario.fotoPerfilUrl)"
+            [alt]="usuario.nombreUsuario"
+            class="perfil-avatar"
+          />
+
+          <div class="perfil-identidad">
+            <div class="nombre-y-rol">
+              <h1>{{ usuario.nombre }} {{ usuario.apellido }}</h1>
+              <span
+                class="badge-rol"
+                [class.rol-admin]="usuario.perfil === 'administrador'"
+              >
+                {{ usuario.perfil }}
+              </span>
+            </div>
+            <span class="perfil-arroba">&#64;{{ usuario.nombreUsuario }}</span>
+          </div>
+        </div>
+
+        <div class="perfil-bio">
+          <h3>Sobre mí</h3>
+          <p>{{ usuario.descripcionBreve }}</p>
+        </div>
+
+        <div class="perfil-datos-grilla">
+          <div class="dato-item">
+            <span class="dato-etiqueta">Correo electrónico</span>
+            <strong>{{ usuario.correo }}</strong>
+          </div>
+
+          <div class="dato-item">
+            <span class="dato-etiqueta">Fecha de nacimiento</span>
+            <strong>{{ usuario.fechaNacimiento | date: 'dd/MM/yyyy' }}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <div class="perfil-sin-sesion">
+      <h2>No iniciaste sesión</h2>
+      <p>
+        Iniciá sesión con tu cuenta para visualizar tu foto de perfil y tus
+        datos personales.
+      </p>
+      <div class="acciones">
+        <a routerLink="/login" class="btn-primario">Ir a Iniciar Sesión</a>
+        <a routerLink="/registro" class="btn-secundario">Crear Cuenta</a>
+      </div>
+    </div>
+  }
+</section>
+

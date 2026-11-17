@@ -1,0 +1,50 @@
+/* paleta de colores inspirada en fingolfin y el silmarillion / lotr */
+:root {
+  --bg-abismo: #0b0e17;
+  --bg-piedra: #131826;
+  --bg-tarjeta: #1a2133;
+  --bg-input: #0f1420;
+  --borde-mithril: #2d3854;
+  --plata-noldor: #e2e8f0;
+  --texto-secundario: #94a3b8;
+  --azul-ringil: #38bdf8;
+  --azul-heraldico: #1d4ed8;
+  --oro-valinor: #d4af37;
+  --oro-brillo: #f59e0b;
+  --error-morgoth: #ef4444;
+  --exito-lorien: #10b981;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family:
+    'Inter',
+    system-ui,
+    -apple-system,
+    sans-serif;
+  background-color: var(--bg-abismo);
+  background-image: radial-gradient(
+    circle at 50% 0%,
+    #1b253d 0%,
+    #0b0e17 70%
+  );
+  background-attachment: fixed;
+  color: var(--plata-noldor);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+.marca-texto {
+  font-family: 'Cinzel', serif;
+  letter-spacing: 0.03em;
+}

@@ -1,0 +1,134 @@
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(6, 9, 15, 0.78);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 1rem;
+  animation: fadeIn 0.15s ease-out;
+}
+
+.modal-card {
+  background: var(--bg-tarjeta);
+  color: var(--plata-noldor);
+  border-radius: 14px;
+  max-width: 420px;
+  width: 100%;
+  padding: 1.6rem;
+  box-shadow: 0 20px 35px rgba(0, 0, 0, 0.65);
+  border: 1px solid var(--borde-mithril);
+  border-top: 4px solid var(--azul-ringil);
+  animation: scaleUp 0.18s ease-out;
+
+  &.modal-exito {
+    border-top-color: var(--oro-valinor);
+    .modal-badge {
+      background-color: rgba(212, 175, 55, 0.2);
+      color: var(--oro-valinor);
+      border: 1px solid var(--oro-valinor);
+    }
+    .btn-cerrar {
+      background: linear-gradient(135deg, #b45309 0%, #d4af37 100%);
+      color: #0b0e17;
+    }
+  }
+
+  &.modal-error {
+    border-top-color: var(--error-morgoth);
+    .modal-badge {
+      background-color: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border: 1px solid var(--error-morgoth);
+    }
+    .btn-cerrar {
+      background-color: var(--error-morgoth);
+      color: #ffffff;
+    }
+  }
+
+  &.modal-info {
+    border-top-color: var(--azul-ringil);
+    .modal-badge {
+      background-color: rgba(56, 189, 248, 0.18);
+      color: var(--azul-ringil);
+      border: 1px solid var(--azul-ringil);
+    }
+  }
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+
+  h3 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #ffffff;
+  }
+}
+
+.modal-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+
+.modal-body {
+  margin: 0 0 1.35rem;
+  color: var(--texto-secundario);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.btn-cerrar {
+  background: linear-gradient(135deg, #1e3a8a 0%, #0284c7 100%);
+  color: #ffffff;
+  border: 1px solid var(--azul-ringil);
+  border-radius: 8px;
+  padding: 0.55rem 1.3rem;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: filter 0.2s;
+
+  &:hover {
+    filter: brightness(1.12);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scaleUp {
+  from {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}

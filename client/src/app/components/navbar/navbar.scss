@@ -1,0 +1,123 @@
+.navbar {
+  background: rgba(11, 14, 23, 0.92);
+  backdrop-filter: blur(8px);
+  color: var(--plata-noldor);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.navbar-contenedor {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0.7rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.navbar-marca {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-decoration: none;
+  color: #ffffff;
+
+  .marca-logo {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+    filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.45));
+    transition: transform 0.2s ease;
+  }
+
+  .marca-texto {
+    font-size: 1.45rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #ffffff 0%, #93c5fd 50%, #d4af37 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  &:hover .marca-logo {
+    transform: scale(1.06);
+  }
+}
+
+.navbar-links {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+
+  a {
+    color: var(--texto-secundario);
+    text-decoration: none;
+    padding: 0.45rem 0.95rem;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+
+    &:hover {
+      color: var(--plata-noldor);
+      background-color: rgba(56, 189, 248, 0.08);
+      border-color: rgba(56, 189, 248, 0.25);
+    }
+
+    &.activo {
+      color: #ffffff;
+      background: linear-gradient(135deg, #1e3a8a 0%, #0284c7 100%);
+      border-color: var(--azul-ringil);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.3);
+    }
+  }
+}
+
+.navbar-usuario {
+  display: flex;
+  align-items: center;
+}
+
+.chip-usuario {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  background-color: var(--bg-piedra);
+  padding: 0.32rem 0.45rem 0.32rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--oro-valinor);
+
+  .chip-arroba {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--oro-valinor);
+  }
+}
+
+.btn-salir {
+  background-color: #991b1b;
+  color: #ffffff;
+  border: 1px solid #ef4444;
+  border-radius: 999px;
+  padding: 0.28rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background-color: #dc2626;
+  }
+}
+
+.estado-invitado {
+  font-size: 0.82rem;
+  color: var(--texto-secundario);
+  font-style: italic;
+}
