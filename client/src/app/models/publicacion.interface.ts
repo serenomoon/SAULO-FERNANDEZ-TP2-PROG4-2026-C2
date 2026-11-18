@@ -1,12 +1,10 @@
 import { Usuario } from './usuario.interface';
 
-// datos del autor populados desde mongodb
 export type AutorPublicacion = Pick<
   Usuario,
   '_id' | 'nombre' | 'apellido' | 'nombreUsuario' | 'fotoPerfilUrl' | 'perfil'
 >;
 
-// estructura de lectura para los comentarios asociados a una publicacion
 export interface ComentarioPublicacion {
   _id?: string;
   usuario?: AutorPublicacion;
@@ -14,7 +12,6 @@ export interface ComentarioPublicacion {
   createdAt?: string;
 }
 
-// estructura de una publicacion devuelta por el backend
 export interface Publicacion {
   _id: string;
   titulo: string;
@@ -29,7 +26,6 @@ export interface Publicacion {
   updatedAt?: string;
 }
 
-// respuesta paginada del endpoint GET /publicaciones
 export interface RespuestaListadoPublicaciones {
   publicaciones: Publicacion[];
   total: number;

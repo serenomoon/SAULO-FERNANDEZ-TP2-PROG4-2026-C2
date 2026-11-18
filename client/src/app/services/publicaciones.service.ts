@@ -14,7 +14,6 @@ export class PublicacionesService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = `${environment.apiUrl}/publicaciones`;
 
-  // GET /publicaciones con parametros de ordenamiento, filtro por usuario y paginacion
   listar(opciones: {
     ordenarPor?: 'fecha' | 'likes';
     usuarioId?: string;
@@ -41,7 +40,6 @@ export class PublicacionesService {
     });
   }
 
-  // POST /publicaciones (recibe formdata con titulo, descripcion, usuarioId e imagen opcional)
   crear(formData: FormData): Observable<{
     mensaje: string;
     publicacion: Publicacion;
@@ -52,7 +50,6 @@ export class PublicacionesService {
     );
   }
 
-  // DELETE /publicaciones/:id -> baja logica
   eliminar(
     publicacionId: string,
     usuarioId: string,
@@ -64,7 +61,6 @@ export class PublicacionesService {
     );
   }
 
-  // POST /publicaciones/:id/like -> dar me gusta
   darMeGusta(
     publicacionId: string,
     usuarioId: string,
@@ -75,7 +71,6 @@ export class PublicacionesService {
     );
   }
 
-  // DELETE /publicaciones/:id/like -> quitar me gusta
   quitarMeGusta(
     publicacionId: string,
     usuarioId: string,
@@ -87,4 +82,3 @@ export class PublicacionesService {
     );
   }
 }
-

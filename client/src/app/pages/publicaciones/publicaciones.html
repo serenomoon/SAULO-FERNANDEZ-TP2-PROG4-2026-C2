@@ -20,7 +20,6 @@
     }
   </header>
 
-  <!-- formulario para crear nueva publicacion (solo si hay sesion activa) -->
   @if (authService.usuarioActual()) {
     <div class="nueva-pub-tarjeta">
       <h2>Crear nueva publicación</h2>
@@ -92,7 +91,6 @@
     </div>
   }
 
-  <!-- barra de ordenamiento (por fecha por defecto o por cantidad de me gusta) -->
   <div class="barra-controles">
     <span class="total-contador">
       {{ totalPublicaciones() }} publicaciones activas
@@ -117,7 +115,6 @@
     </div>
   </div>
 
-  <!-- listado de publicaciones usando el componente hijo -->
   @if (cargandoListado()) {
     <div class="estado-vacio">
       <p>Cargando publicaciones...</p>
@@ -141,7 +138,6 @@
       }
     </div>
 
-    <!-- controles de paginacion -->
     <div class="paginacion-barra">
       <button
         type="button"

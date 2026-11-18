@@ -1,6 +1,5 @@
 import { IsMongoId, IsNotEmpty, IsString, MaxLength } from 'class-validator';
 
-// molde de validacion para crear una nueva publicacion
 export class CrearPublicacionDto {
   @IsString({ message: 'el titulo debe ser un texto' })
   @IsNotEmpty({ message: 'el titulo es obligatorio' })

@@ -27,22 +27,19 @@ export class PublicacionesComponent implements OnInit, OnDestroy {
   private readonly publicacionesService = inject(PublicacionesService);
   private readonly modalService = inject(ModalService);
 
-  // signals para el listado, ordenamiento y paginacion
   readonly publicaciones = signal<Publicacion[]>([]);
   readonly totalPublicaciones = signal(0);
   readonly ordenarPor = signal<'fecha' | 'likes'>('fecha');
   readonly offset = signal(0);
-  readonly limit = 4; // mostramos de a 4 publicaciones por pagina
+  readonly limit = 4;
 
   readonly cargandoListado = signal(false);
   readonly publicando = signal(false);
   readonly archivoImagen = signal<File | null>(null);
   readonly vistaPreviaUrl = signal<string | null>(null);
 
-  // mapa de publicaciones cuyo pedido de like esta en curso para bloquear doble clic
   readonly likesEnCurso = signal<Record<string, boolean>>({});
 
-  // calculos reactivos para los botones de paginacion
   readonly paginaActual = computed(
     () => Math.floor(this.offset() / this.limit) + 1,
   );
@@ -54,7 +51,6 @@ export class PublicacionesComponent implements OnInit, OnDestroy {
     () => this.offset() + this.limit < this.totalPublicaciones(),
   );
 
-  // formulario reactivo para dar de alta una publicacion
   readonly formularioPublicacion = this.fb.nonNullable.group({
     titulo: ['', [Validators.required, Validators.maxLength(120)]],
     descripcion: ['', [Validators.required, Validators.maxLength(1000)]],
@@ -65,7 +61,6 @@ export class PublicacionesComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    // liberamos la object url de memoria al destruir el componente
     this.revocarVistaPrevia();
   }
 
@@ -107,7 +102,7 @@ export class PublicacionesComponent implements OnInit, OnDestroy {
       return;
     }
     this.ordenarPor.set(nuevoOrden);
-    this.offset.set(0); // volvemos a la primera pagina al cambiar el orden
+    this.offset.set(0);
     this.cargarPublicaciones();
   }
 
@@ -223,7 +218,6 @@ export class PublicacionesComponent implements OnInit, OnDestroy {
       return;
     }
 
-    // si ya hay una solicitud de like en curso para esta publicacion, ignoramos el clic
     if (this.likesEnCurso()[publicacion._id]) {
       return;
     }
@@ -241,7 +235,6 @@ export class PublicacionesComponent implements OnInit, OnDestroy {
           ...mapa,
           [publicacion._id]: false,
         }));
-        // si estamos ordenando por likes, recargamos para reflejar el nuevo orden
         if (this.ordenarPor() === 'likes') {
           this.cargarPublicaciones();
         } else {
@@ -271,7 +264,6 @@ export class PublicacionesComponent implements OnInit, OnDestroy {
 
     this.publicacionesService.eliminar(publicacionId, usuario._id).subscribe({
       next: () => {
-        // si borramos el ultimo item de una pagina > 1, retrocedemos una pagina
         if (this.publicaciones().length === 1 && this.offset() > 0) {
           this.offset.update((actual) => Math.max(0, actual - this.limit));
         }

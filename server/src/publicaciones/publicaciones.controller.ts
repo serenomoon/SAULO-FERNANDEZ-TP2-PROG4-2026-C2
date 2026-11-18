@@ -25,7 +25,6 @@ export class PublicacionesController {
     private readonly cloudinaryService: CloudinaryService,
   ) {}
 
-  // POST /publicaciones -> alta de publicacion con imagen opcional (201 Created)
   @Post()
   @UseInterceptors(
     FileInterceptor('imagen', {
@@ -42,7 +41,7 @@ export class PublicacionesController {
         cb(null, true);
       },
       limits: {
-        fileSize: 5 * 1024 * 1024, // hasta 5mb
+        fileSize: 5 * 1024 * 1024,
       },
     }),
   )
@@ -50,14 +49,12 @@ export class PublicacionesController {
     @Body() crearPublicacionDto: CrearPublicacionDto,
     @UploadedFile() archivo?: Express.Multer.File,
   ) {
-    // validamos primero que el usuario exista y este activo para no subir imagenes huerfanas
     await this.publicacionesService.validarUsuarioActivo(
       crearPublicacionDto.usuarioId,
     );
 
     let imagenUrl: string | null = null;
 
-    // si el usuario adjunto una imagen, la subimos a cloudinary
     if (archivo) {
       imagenUrl = await this.cloudinaryService.subirImagen(
         archivo,
@@ -76,7 +73,6 @@ export class PublicacionesController {
     };
   }
 
-  // GET /publicaciones -> listar con ordenamiento (fecha/likes), filtro por usuario y paginacion (offset/limit)
   @Get()
   async listar(
     @Query('ordenarPor') ordenarPor?: string,
@@ -92,7 +88,6 @@ export class PublicacionesController {
     });
   }
 
-  // DELETE /publicaciones/:id -> baja logica (solo creador o administrador)
   @Delete(':id')
   async eliminar(
     @Param('id') id: string,
@@ -108,7 +103,6 @@ export class PublicacionesController {
     return this.publicacionesService.eliminarLogico(id, usuarioId);
   }
 
-  // POST /publicaciones/:id/like -> dar un me gusta
   @Post(':id/like')
   @HttpCode(HttpStatus.OK)
   async darMeGusta(
@@ -128,7 +122,6 @@ export class PublicacionesController {
     };
   }
 
-  // DELETE /publicaciones/:id/like -> quitar el me gusta
   @Delete(':id/like')
   async quitarMeGusta(
     @Param('id') id: string,

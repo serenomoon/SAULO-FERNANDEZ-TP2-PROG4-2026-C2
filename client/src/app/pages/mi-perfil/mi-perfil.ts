@@ -19,7 +19,6 @@ export class MiPerfilComponent implements OnInit {
   private readonly publicacionesService = inject(PublicacionesService);
   private readonly modalService = inject(ModalService);
 
-  // guardamos las ultimas 3 publicaciones del usuario logueado junto con sus comentarios
   readonly ultimasPublicaciones = signal<Publicacion[]>([]);
   readonly cargandoPublicaciones = signal(false);
   readonly likesEnCurso = signal<Record<string, boolean>>({});

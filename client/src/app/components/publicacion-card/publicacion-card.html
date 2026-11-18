@@ -1,5 +1,4 @@
 <article class="pub-tarjeta">
-  <!-- encabezado con datos del autor y fecha -->
   <header class="pub-encabezado">
     <div class="pub-autor">
       <img
@@ -20,7 +19,6 @@
       </div>
     </div>
 
-    <!-- boton eliminar visible para las publicaciones propias -->
     @if (esPropia()) {
       @if (!confirmandoEliminacion()) {
         <button
@@ -53,7 +51,6 @@
     }
   </header>
 
-  <!-- cuerpo con titulo, descripcion e imagen opcional -->
   <div class="pub-cuerpo">
     <h3 class="pub-titulo">{{ publicacion().titulo }}</h3>
     <p class="pub-descripcion">{{ publicacion().descripcion }}</p>
@@ -69,7 +66,6 @@
     }
   </div>
 
-  <!-- pie de la tarjeta con el boton de me gusta (deshabilitado mientras la solicitud esta en curso) -->
   <footer class="pub-pie">
     <button
       type="button"
@@ -84,7 +80,6 @@
     </button>
   </footer>
 
-  <!-- lectura de comentarios asociados (visible en mi perfil para las ultimas 3 publicaciones) -->
   @if (mostrarComentarios()) {
     <section class="pub-comentarios">
       <h4 class="comentarios-titulo">

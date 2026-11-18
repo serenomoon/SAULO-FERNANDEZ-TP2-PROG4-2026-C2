@@ -1,7 +1,4 @@
-import {
-  BadRequestException,
-  ForbiddenException,
-} from '@nestjs/common';
+import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 import { Types } from 'mongoose';
@@ -24,7 +21,6 @@ describe('PublicacionesService (Sprint 2)', () => {
 
   let ultimoSortAplicado: Record<string, 1 | -1> = {};
 
-  // simulamos el modelo de mongoose en memoria respetando sort, skip, limit y operaciones atomicas
   const crearQueryListado = (filtro: Record<string, any>) => {
     let criterioSort: Record<string, 1 | -1> = { createdAt: -1, _id: -1 };
     let skipVal = 0;
@@ -144,7 +140,6 @@ describe('PublicacionesService (Sprint 2)', () => {
           );
           if (!pub) return null;
 
-          // verificamos condicion atomica de $ne o pertenencia en likes
           if (filtro.likes?.$ne) {
             const yaTiene = pub.likes.some(
               (id: Types.ObjectId) =>
@@ -257,9 +252,7 @@ describe('PublicacionesService (Sprint 2)', () => {
   it('2. debe devolver paginas disjuntas al paginar con offset y limit', async () => {
     for (let i = 1; i <= 5; i++) {
       publicacionesEnMemoria.push({
-        _id: new Types.ObjectId(
-          `507f1f77bcf86cd79943903${i}`,
-        ),
+        _id: new Types.ObjectId(`507f1f77bcf86cd79943903${i}`),
         titulo: `Publicacion ${i}`,
         descripcion: `Contenido ${i}`,
         usuario: new Types.ObjectId(autorId),
@@ -279,7 +272,6 @@ describe('PublicacionesService (Sprint 2)', () => {
     const idsPagina1 = pagina1.publicaciones.map((p: any) => p._id.toString());
     const idsPagina2 = pagina2.publicaciones.map((p: any) => p._id.toString());
 
-    // comprobamos que no haya ningun elemento repetido entre ambas paginas
     const interseccion = idsPagina1.filter((id: string) =>
       idsPagina2.includes(id),
     );
@@ -332,16 +324,13 @@ describe('PublicacionesService (Sprint 2)', () => {
     };
     publicacionesEnMemoria.push(pub1, pub2);
 
-    // otro usuario comun no puede borrarla (403 Forbidden)
     await expect(
       service.eliminarLogico(pubId1.toString(), otroUsuarioId),
     ).rejects.toThrow(ForbiddenException);
 
-    // el propio autor si puede darla de baja
     await service.eliminarLogico(pubId1.toString(), autorId);
     expect(pub1.activo).toBe(false);
 
-    // un administrador tambien puede darla de baja
     await service.eliminarLogico(pubId2.toString(), adminId);
     expect(pub2.activo).toBe(false);
   });
@@ -358,21 +347,17 @@ describe('PublicacionesService (Sprint 2)', () => {
       activo: true,
     });
 
-    // no se puede quitar me gusta si nunca reacciono antes
     await expect(
       service.quitarMeGusta(pubId.toString(), otroUsuarioId),
     ).rejects.toThrow(BadRequestException);
 
-    // primer me gusta exitoso
     const conLike = await service.darMeGusta(pubId.toString(), otroUsuarioId);
     expect(conLike.cantidadLikes).toBe(1);
 
-    // segundo me gusta del mismo usuario debe rechazarse (duplicado)
     await expect(
       service.darMeGusta(pubId.toString(), otroUsuarioId),
     ).rejects.toThrow(BadRequestException);
 
-    // quitar el me gusta previamente otorgado funciona y deja el contador en 0
     const sinLike = await service.quitarMeGusta(
       pubId.toString(),
       otroUsuarioId,

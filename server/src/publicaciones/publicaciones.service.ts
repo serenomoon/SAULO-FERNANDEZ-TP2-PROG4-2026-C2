@@ -28,7 +28,6 @@ export class PublicacionesService {
     private readonly usuariosService: UsuariosService,
   ) {}
 
-  // verifica que el id sea valido y pertenezca a un usuario existente y activo en mongo
   async validarUsuarioActivo(usuarioId: string): Promise<UsuarioDocument> {
     if (!Types.ObjectId.isValid(usuarioId)) {
       throw new BadRequestException('el identificador de usuario no es valido');
@@ -44,7 +43,6 @@ export class PublicacionesService {
     return usuario;
   }
 
-  // 1. alta de publicacion (con imagen opcional)
   async crear(
     dto: CrearPublicacionDto,
     imagenUrl: string | null,
@@ -68,7 +66,6 @@ export class PublicacionesService {
     return guardada;
   }
 
-  // 2. listar publicaciones activas con ordenamiento estable (_id como desempate), filtro por usuario y paginacion
   async listar(opciones: {
     ordenarPor?: string;
     usuarioId?: string;
@@ -86,7 +83,6 @@ export class PublicacionesService {
       filtro.usuario = new Types.ObjectId(opciones.usuarioId);
     }
 
-    // incluimos _id: -1 como criterio de desempate para garantizar paginas disjuntas y orden estable
     const criterioOrden: Record<string, 1 | -1> =
       opciones.ordenarPor === 'likes'
         ? { cantidadLikes: -1, createdAt: -1, _id: -1 }
@@ -115,7 +111,6 @@ export class PublicacionesService {
     };
   }
 
-  // 3. baja logica: solo permitida al creador de la publicacion o a un administrador
   async eliminarLogico(
     publicacionId: string,
     usuarioId: string,
@@ -155,7 +150,6 @@ export class PublicacionesService {
     return { mensaje: 'publicacion eliminada correctamente' };
   }
 
-  // 4. dar me gusta de forma atomica con $addToSet e $inc
   async darMeGusta(
     publicacionId: string,
     usuarioId: string,
@@ -171,7 +165,6 @@ export class PublicacionesService {
     const pubObjId = new Types.ObjectId(publicacionId);
     const usuarioObjId = new Types.ObjectId(usuarioId);
 
-    // actualizacion atomica solo si la publicacion esta activa y el usuario no estaba en likes
     const actualizada = await this.publicacionModel
       .findOneAndUpdate(
         {
@@ -202,7 +195,6 @@ export class PublicacionesService {
     return actualizada;
   }
 
-  // 5. quitar me gusta de forma atomica con $pull e $inc
   async quitarMeGusta(
     publicacionId: string,
     usuarioId: string,
@@ -218,7 +210,6 @@ export class PublicacionesService {
     const pubObjId = new Types.ObjectId(publicacionId);
     const usuarioObjId = new Types.ObjectId(usuarioId);
 
-    // actualizacion atomica solo si la publicacion esta activa y el usuario ya estaba en likes
     const actualizada = await this.publicacionModel
       .findOneAndUpdate(
         {
