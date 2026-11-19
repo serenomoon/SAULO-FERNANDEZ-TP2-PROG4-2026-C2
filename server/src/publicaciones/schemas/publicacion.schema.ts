@@ -6,14 +6,21 @@ export type PublicacionDocument = Publicacion & Document;
 
 @Schema({ _id: true, timestamps: true })
 export class ComentarioAsociado {
+  _id?: Types.ObjectId;
+
   @Prop({ type: Types.ObjectId, ref: Usuario.name, required: true })
   usuario: Types.ObjectId;
 
   @Prop({ required: true, trim: true })
   mensaje: string;
 
+  @Prop({ default: false })
+  modificado: boolean;
+
   @Prop({ default: Date.now })
   createdAt: Date;
+
+  updatedAt?: Date;
 }
 
 export const ComentarioAsociadoSchema =

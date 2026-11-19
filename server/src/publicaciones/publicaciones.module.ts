@@ -6,8 +6,10 @@ import {
 } from './schemas/publicacion.schema';
 import { PublicacionesService } from './publicaciones.service';
 import { PublicacionesController } from './publicaciones.controller';
+import { ComentariosController } from './comentarios.controller';
 import { UsuariosModule } from '../usuarios/usuarios.module';
 import { CloudinaryModule } from '../cloudinary/cloudinary.module';
+import { AuthModule } from '../auth/auth.module';
 
 @Module({
   imports: [
@@ -16,8 +18,9 @@ import { CloudinaryModule } from '../cloudinary/cloudinary.module';
     ]),
     UsuariosModule,
     CloudinaryModule,
+    AuthModule,
   ],
-  controllers: [PublicacionesController],
+  controllers: [PublicacionesController, ComentariosController],
   providers: [PublicacionesService],
   exports: [PublicacionesService],
 })

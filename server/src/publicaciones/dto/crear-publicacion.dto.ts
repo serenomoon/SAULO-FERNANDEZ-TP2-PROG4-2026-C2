@@ -1,4 +1,10 @@
-import { IsMongoId, IsNotEmpty, IsString, MaxLength } from 'class-validator';
+import {
+  IsMongoId,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  MaxLength,
+} from 'class-validator';
 
 export class CrearPublicacionDto {
   @IsString({ message: 'el titulo debe ser un texto' })
@@ -13,7 +19,7 @@ export class CrearPublicacionDto {
   })
   descripcion: string;
 
+  @IsOptional()
   @IsMongoId({ message: 'el id de usuario no tiene un formato valido' })
-  @IsNotEmpty({ message: 'el usuario creador es obligatorio' })
-  usuarioId: string;
+  usuarioId?: string;
 }
