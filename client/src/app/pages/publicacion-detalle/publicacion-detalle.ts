@@ -34,7 +34,7 @@ export class PublicacionDetalleComponent implements OnInit {
   readonly hayMasComentarios = signal(false);
   readonly cargandoComentarios = signal(false);
   readonly enviandoComentario = signal(false);
-  readonly limitComentarios = 4;
+  readonly limitComentarios = 3;
 
   readonly editandoComentarioId = signal<string | null>(null);
   readonly guardandoEdicion = signal(false);

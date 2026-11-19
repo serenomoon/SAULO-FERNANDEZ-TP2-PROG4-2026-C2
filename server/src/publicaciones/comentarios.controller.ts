@@ -51,7 +51,7 @@ export class ComentariosController {
   ) {
     return this.publicacionesService.listarComentarios(publicacionId, {
       offset: offset !== undefined ? Number(offset) : 0,
-      limit: limit !== undefined ? Number(limit) : 5,
+      limit: limit !== undefined ? Number(limit) : 3,
     });
   }
 
@@ -66,7 +66,7 @@ export class ComentariosController {
     }
     return this.publicacionesService.listarComentarios(publicacionId, {
       offset: offset !== undefined ? Number(offset) : 0,
-      limit: limit !== undefined ? Number(limit) : 5,
+      limit: limit !== undefined ? Number(limit) : 3,
     });
   }
 

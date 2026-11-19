@@ -91,7 +91,7 @@ export class PublicacionesService {
   listarComentarios(
     publicacionId: string,
     offset: number = 0,
-    limit: number = 4,
+    limit: number = 3,
   ): Observable<RespuestaComentariosPaginados> {
     const params = new HttpParams()
       .set('offset', String(offset))

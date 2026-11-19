@@ -71,6 +71,7 @@ export class AuthController {
       mensaje: 'usuario registrado con exito',
       usuario: usuarioCreado,
       token,
+      access_token: token,
     };
   }
 
@@ -84,6 +85,7 @@ export class AuthController {
       mensaje: 'inicio de sesion exitoso',
       usuario,
       token,
+      access_token: token,
     };
   }
 
@@ -108,6 +110,7 @@ export class AuthController {
     return {
       mensaje: 'token refrescado con exito',
       token: resultado.token,
+      access_token: resultado.token,
       usuario: resultado.usuario,
     };
   }

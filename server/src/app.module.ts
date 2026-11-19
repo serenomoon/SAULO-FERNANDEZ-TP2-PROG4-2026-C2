@@ -11,17 +11,14 @@ import { PublicacionesModule } from './publicaciones/publicaciones.module';
 
 @Module({
   imports: [
-    // cargamos las variables de entorno para que esten disponibles en toda la app
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: '.env',
     }),
-    // hacemos publica la carpeta uploads para que el frontend pueda ver las fotos de perfil
     ServeStaticModule.forRoot({
       rootPath: join(__dirname, '..', 'uploads'),
       serveRoot: '/uploads',
     }),
-    // conectamos a mongodb de forma asincrona leyendo la url del .env
     MongooseModule.forRootAsync({
       imports: [ConfigModule],
       useFactory: (configService: ConfigService) => ({
