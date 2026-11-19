@@ -11,7 +11,6 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { ModalService } from '../../services/modal.service';
 
-// validador personalizado a nivel formgroup para comprobar que ambas contrasenas sean iguales
 const passwordsCoincidenValidator: ValidatorFn = (
   grupo: AbstractControl,
 ): ValidationErrors | null => {
@@ -41,7 +40,6 @@ export class RegistroComponent implements OnDestroy {
   readonly vistaPreviaUrl = signal<string | null>(null);
   readonly archivoTocado = signal(false);
 
-  // formulario reactivo de registro publico (el perfil queda fijo como 'usuario' en el backend)
   readonly formularioRegistro = this.fb.nonNullable.group(
     {
       nombre: ['', [Validators.required, Validators.minLength(2)]],
@@ -64,7 +62,6 @@ export class RegistroComponent implements OnDestroy {
   );
 
   ngOnDestroy(): void {
-    // liberamos la object url de memoria al destruir el componente
     this.revocarVistaPrevia();
   }
 
@@ -76,13 +73,11 @@ export class RegistroComponent implements OnDestroy {
     }
   }
 
-  // captura el archivo seleccionado en el input type="file"
   alSeleccionarArchivo(evento: Event): void {
     this.archivoTocado.set(true);
     const input = evento.target as HTMLInputElement;
     const archivo = input.files?.[0] || null;
 
-    // antes de asignar o limpiar, revocamos cualquier vista previa anterior
     this.revocarVistaPrevia();
 
     if (!archivo) {
@@ -149,22 +144,30 @@ export class RegistroComponent implements OnDestroy {
     this.cargando.set(true);
 
     this.authService.registrar(formData).subscribe({
-      next: () => {
+      next: (respuesta) => {
         this.cargando.set(false);
         this.revocarVistaPrevia();
         this.modalService.mostrar(
           '¡Cuenta creada!',
-          'Tu registro se completó con éxito. Ahora podés iniciar sesión.',
+          'Tu registro se completó con éxito y tu sesión fue iniciada.',
           'exito',
         );
-        this.router.navigate(['/login']);
+        if (respuesta.token) {
+          void this.router.navigate(['/publicaciones']);
+        } else {
+          void this.router.navigate(['/login']);
+        }
       },
       error: (err) => {
         this.cargando.set(false);
         const mensajeServidor = Array.isArray(err.error?.message)
           ? err.error.message.join(', ')
           : err.error?.message || 'No se pudo completar el registro.';
-        this.modalService.mostrar('Error en el registro', mensajeServidor, 'error');
+        this.modalService.mostrar(
+          'Error en el registro',
+          mensajeServidor,
+          'error',
+        );
       },
     });
   }
