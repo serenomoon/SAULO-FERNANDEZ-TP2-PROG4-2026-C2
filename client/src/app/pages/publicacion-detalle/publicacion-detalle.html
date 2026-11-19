@@ -1,0 +1,191 @@
+<section class="detalle-contenedor">
+  <div class="barra-volver">
+    <a routerLink="/publicaciones" class="btn-volver">← Volver al muro</a>
+  </div>
+
+  @if (cargandoPublicacion()) {
+    <div class="detalle-cargando">
+      <div class="spinner-chico"></div>
+      <p>Cargando publicación...</p>
+    </div>
+  } @else if (publicacion(); as pub) {
+    <article class="detalle-tarjeta">
+      <header class="detalle-encabezado">
+        <div class="autor-bloque">
+          <img
+            [src]="authService.obtenerUrlImagen(pub.usuario.fotoPerfilUrl)"
+            [alt]="pub.usuario.nombreUsuario"
+            class="autor-avatar"
+          />
+          <div>
+            <strong>{{ pub.usuario.nombre }} {{ pub.usuario.apellido }}</strong>
+            <span class="autor-arroba">&#64;{{ pub.usuario.nombreUsuario }}</span>
+            <time class="detalle-fecha">
+              {{ pub.createdAt | date: 'dd/MM/yyyy HH:mm' }}
+            </time>
+          </div>
+        </div>
+      </header>
+
+      <div class="detalle-cuerpo">
+        <h1 class="detalle-titulo">{{ pub.titulo }}</h1>
+        <p class="detalle-descripcion">{{ pub.descripcion }}</p>
+
+        @if (pub.imagenUrl; as imgUrl) {
+          <div class="detalle-imagen-marco">
+            <img
+              [src]="authService.obtenerUrlImagen(imgUrl)"
+              [alt]="pub.titulo"
+              class="detalle-imagen"
+            />
+          </div>
+        }
+      </div>
+
+      <footer class="detalle-pie">
+        <button
+          type="button"
+          class="btn-like"
+          [class.like-activo]="dioMeGusta()"
+          [disabled]="procesandoLike()"
+          (click)="alternarMeGusta()"
+        >
+          <span>{{ dioMeGusta() ? '♥' : '♡' }}</span>
+          <span>Me gusta</span>
+          <span class="contador-likes">{{ pub.cantidadLikes }}</span>
+        </button>
+
+        <span class="resumen-comentarios">
+          {{ totalComentarios() }} comentarios
+        </span>
+      </footer>
+    </article>
+
+    <section class="comentarios-seccion">
+      <h2>Comentarios ({{ totalComentarios() }})</h2>
+
+      @if (authService.usuarioActual()) {
+        <form
+          [formGroup]="formularioComentario"
+          (ngSubmit)="enviarComentario()"
+          class="nuevo-comentario-form"
+          novalidate
+        >
+          <textarea
+            rows="3"
+            formControlName="mensaje"
+            placeholder="Escribí un comentario en esta publicación..."
+          ></textarea>
+          <div class="form-pie">
+            <button
+              type="submit"
+              class="btn-comentar"
+              [disabled]="enviandoComentario() || formularioComentario.invalid"
+            >
+              @if (enviandoComentario()) {
+                Enviando...
+              } @else {
+                Comentar
+              }
+            </button>
+          </div>
+        </form>
+      }
+
+      @if (comentarios().length === 0 && !cargandoComentarios()) {
+        <div class="sin-comentarios-caja">
+          <p>Todavía no hay comentarios. ¡Sé el primero en opinar!</p>
+        </div>
+      } @else {
+        <div class="lista-comentarios">
+          @for (com of comentarios(); track com._id || $index) {
+            <div class="comentario-tarjeta">
+              <div class="comentario-top">
+                <div class="comentario-autor">
+                  @if (com.usuario?.fotoPerfilUrl) {
+                    <img
+                      [src]="authService.obtenerUrlImagen(com.usuario?.fotoPerfilUrl)"
+                      [alt]="com.usuario?.nombreUsuario || 'usuario'"
+                      class="comentario-avatar"
+                    />
+                  }
+                  <div>
+                    <strong>
+                      {{ com.usuario?.nombre }} {{ com.usuario?.apellido }}
+                    </strong>
+                    <span class="comentario-arroba">
+                      &#64;{{ com.usuario?.nombreUsuario || 'usuario' }}
+                    </span>
+                  </div>
+                </div>
+
+                <div class="comentario-derecha">
+                  @if (com.modificado) {
+                    <span class="badge-editado">(editado)</span>
+                  }
+                  @if (com.createdAt) {
+                    <time>{{ com.createdAt | date: 'dd/MM/yyyy HH:mm' }}</time>
+                  }
+                  @if (esAutorComentario(com) && editandoComentarioId() !== com._id) {
+                    <button
+                      type="button"
+                      class="btn-editar-com"
+                      (click)="iniciarEdicion(com)"
+                    >
+                      Editar
+                    </button>
+                  }
+                </div>
+              </div>
+
+              @if (editandoComentarioId() === com._id) {
+                <form
+                  [formGroup]="formularioEdicion"
+                  (ngSubmit)="guardarEdicion(com)"
+                  class="edicion-comentario-form"
+                >
+                  <textarea rows="2" formControlName="mensaje"></textarea>
+                  <div class="edicion-acciones">
+                    <button
+                      type="button"
+                      class="btn-cancelar-edicion"
+                      (click)="cancelarEdicion()"
+                    >
+                      Cancelar
+                    </button>
+                    <button
+                      type="submit"
+                      class="btn-guardar-edicion"
+                      [disabled]="guardandoEdicion() || formularioEdicion.invalid"
+                    >
+                      Guardar cambios
+                    </button>
+                  </div>
+                </form>
+              } @else {
+                <p class="comentario-texto">{{ com.mensaje }}</p>
+              }
+            </div>
+          }
+        </div>
+
+        @if (hayMasComentarios()) {
+          <div class="cargar-mas-contenedor">
+            <button
+              type="button"
+              class="btn-cargar-mas"
+              [disabled]="cargandoComentarios()"
+              (click)="cargarMasComentarios()"
+            >
+              @if (cargandoComentarios()) {
+                Cargando más...
+              } @else {
+                Cargar más comentarios
+              }
+            </button>
+          </div>
+        }
+      }
+    </section>
+  }
+</section>

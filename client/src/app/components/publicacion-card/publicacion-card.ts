@@ -7,13 +7,14 @@ import {
   signal,
 } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { Publicacion } from '../../models/publicacion.interface';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-publicacion-card',
   standalone: true,
-  imports: [DatePipe],
+  imports: [DatePipe, RouterLink],
   templateUrl: './publicacion-card.html',
   styleUrl: './publicacion-card.scss',
 })
