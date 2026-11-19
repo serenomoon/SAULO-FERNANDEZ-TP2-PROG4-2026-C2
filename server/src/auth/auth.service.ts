@@ -3,6 +3,7 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { UsuariosService } from '../usuarios/usuarios.service';
 import {
@@ -12,14 +13,23 @@ import {
 import { RegistroDto } from './dto/registro.dto';
 import { LoginDto } from './dto/login.dto';
 
+export interface PayloadJwt {
+  sub: string;
+  uuid: string;
+  id: string;
+  correo: string;
+  nombreUsuario: string;
+  perfil: PerfilUsuario;
+  rol: PerfilUsuario;
+}
+
 @Injectable()
 export class AuthService {
   constructor(
-    // inyectamos el servicio de usuarios para consultar y guardar en mongo
     private readonly usuariosService: UsuariosService,
+    private readonly jwtService: JwtService,
   ) {}
 
-  // valida que el correo y el nombre de usuario esten libres antes de subir la imagen a cloudinary
   async validarDisponibilidad(
     correo: string,
     nombreUsuario: string,
@@ -38,7 +48,23 @@ export class AuthService {
     }
   }
 
-  // logica de negocio para registrar un usuario nuevo (fija el perfil como 'usuario')
+  async generarToken(usuario: UsuarioDocument): Promise<string> {
+    const idStr = String(usuario._id);
+    const payload: PayloadJwt = {
+      sub: idStr,
+      uuid: idStr,
+      id: idStr,
+      correo: usuario.correo,
+      nombreUsuario: usuario.nombreUsuario,
+      perfil: usuario.perfil,
+      rol: usuario.perfil,
+    };
+
+    return this.jwtService.signAsync(payload, {
+      expiresIn: '15m',
+    });
+  }
+
   async registrar(
     registroDto: RegistroDto,
     fotoPerfilUrl: string,
@@ -48,10 +74,8 @@ export class AuthService {
       registroDto.nombreUsuario,
     );
 
-    // encriptamos la contrasena con bcrypt (10 rondas de sal)
     const passwordHasheada = await bcrypt.hash(registroDto.password, 10);
 
-    // en el registro publico el perfil queda fijo como 'usuario' por seguridad
     const nuevoUsuario = await this.usuariosService.crear({
       nombre: registroDto.nombre.trim(),
       apellido: registroDto.apellido.trim(),
@@ -67,9 +91,7 @@ export class AuthService {
     return nuevoUsuario;
   }
 
-  // logica de negocio para iniciar sesion con correo o nombre de usuario
   async login(loginDto: LoginDto): Promise<UsuarioDocument> {
-    // 1. buscamos si existe alguien con ese correo o nombre de usuario
     const usuario = await this.usuariosService.buscarPorIdentificador(
       loginDto.identificador,
     );
@@ -78,12 +100,10 @@ export class AuthService {
       throw new UnauthorizedException('credenciales incorrectas');
     }
 
-    // 2. verificamos si la cuenta esta activa (soporte de baja logica)
     if (!usuario.activo) {
       throw new UnauthorizedException('esta cuenta se encuentra deshabilitada');
     }
 
-    // 3. comparamos la contrasena en texto plano contra el hash guardado en mongo
     const passwordValida = await bcrypt.compare(
       loginDto.password,
       usuario.password,
@@ -94,5 +114,68 @@ export class AuthService {
     }
 
     return usuario;
+  }
+
+  extraerToken(req?: any, bodyToken?: string): string {
+    if (bodyToken && typeof bodyToken === 'string') {
+      return bodyToken.replace(/^Bearer\s+/i, '').trim();
+    }
+
+    const authHeader = req?.headers?.authorization || req?.headers?.Authorization;
+    if (typeof authHeader === 'string' && authHeader.trim().length > 0) {
+      return authHeader.replace(/^Bearer\s+/i, '').trim();
+    }
+
+    const xToken = req?.headers?.['x-access-token'];
+    if (typeof xToken === 'string' && xToken.trim().length > 0) {
+      return xToken.trim();
+    }
+
+    const cookieHeader = req?.headers?.cookie;
+    if (typeof cookieHeader === 'string') {
+      const match = cookieHeader.match(/(?:^|;\s*)(?:token|jwt)=([^;]+)/);
+      if (match?.[1]) {
+        return decodeURIComponent(match[1]);
+      }
+    }
+
+    throw new UnauthorizedException('token no proporcionado');
+  }
+
+  async autorizar(token: string): Promise<UsuarioDocument> {
+    if (!token) {
+      throw new UnauthorizedException('token no proporcionado');
+    }
+
+    let payload: PayloadJwt;
+    try {
+      payload = await this.jwtService.verifyAsync<PayloadJwt>(token);
+    } catch {
+      throw new UnauthorizedException('token invalido o vencido');
+    }
+
+    const userId = payload.sub || payload.uuid || payload.id;
+    if (!userId) {
+      throw new UnauthorizedException('token invalido');
+    }
+
+    const usuario = await this.usuariosService.buscarPorId(userId);
+    if (!usuario || !usuario.activo) {
+      throw new UnauthorizedException('usuario no autorizado o deshabilitado');
+    }
+
+    return usuario;
+  }
+
+  async refrescar(token: string): Promise<{
+    token: string;
+    usuario: UsuarioDocument;
+  }> {
+    const usuario = await this.autorizar(token);
+    const nuevoToken = await this.generarToken(usuario);
+    return {
+      token: nuevoToken,
+      usuario,
+    };
   }
 }

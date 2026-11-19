@@ -5,6 +5,7 @@ import {
   HttpCode,
   HttpStatus,
   Post,
+  Req,
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
@@ -22,14 +23,11 @@ export class AuthController {
     private readonly cloudinaryService: CloudinaryService,
   ) {}
 
-  // endpoint POST /auth/registro -> por defecto @Post devuelve 201 Created
   @Post('registro')
   @UseInterceptors(
     FileInterceptor('fotoPerfil', {
-      // guardamos el archivo temporalmente en memoria ram para pasarselo a cloudinary
       storage: memoryStorage(),
       fileFilter: (req, file, cb) => {
-        // solo aceptamos archivos que sean imagenes
         if (!file.mimetype.startsWith('image/')) {
           return cb(
             new BadRequestException(
@@ -41,7 +39,7 @@ export class AuthController {
         cb(null, true);
       },
       limits: {
-        fileSize: 5 * 1024 * 1024, // limite de 5mb por foto
+        fileSize: 5 * 1024 * 1024,
       },
     }),
   )
@@ -53,13 +51,11 @@ export class AuthController {
       throw new BadRequestException('la imagen de perfil es obligatoria');
     }
 
-    // 1. primero validamos correo y usuario duplicados para evitar subir imagenes huerfanas
     await this.authService.validarDisponibilidad(
       registroDto.correo,
       registroDto.nombreUsuario,
     );
 
-    // 2. recien cuando sabemos que los datos son validos, subimos la imagen a cloudinary
     const fotoPerfilUrl = await this.cloudinaryService.subirImagen(
       archivo,
       'red_social/perfiles',
@@ -69,22 +65,50 @@ export class AuthController {
       registroDto,
       fotoPerfilUrl,
     );
+    const token = await this.authService.generarToken(usuarioCreado);
 
     return {
       mensaje: 'usuario registrado con exito',
       usuario: usuarioCreado,
+      token,
     };
   }
 
-  // endpoint POST /auth/login -> forzamos 200 OK porque no crea un recurso nuevo
   @Post('login')
   @HttpCode(HttpStatus.OK)
   async login(@Body() loginDto: LoginDto) {
     const usuario = await this.authService.login(loginDto);
+    const token = await this.authService.generarToken(usuario);
 
     return {
       mensaje: 'inicio de sesion exitoso',
       usuario,
+      token,
+    };
+  }
+
+  @Post('autorizar')
+  @HttpCode(HttpStatus.OK)
+  async autorizar(@Req() req: any, @Body('token') bodyToken?: string) {
+    const token = this.authService.extraerToken(req, bodyToken);
+    const usuario = await this.authService.autorizar(token);
+
+    return {
+      valido: true,
+      usuario,
+    };
+  }
+
+  @Post('refrescar')
+  @HttpCode(HttpStatus.OK)
+  async refrescar(@Req() req: any, @Body('token') bodyToken?: string) {
+    const token = this.authService.extraerToken(req, bodyToken);
+    const resultado = await this.authService.refrescar(token);
+
+    return {
+      mensaje: 'token refrescado con exito',
+      token: resultado.token,
+      usuario: resultado.usuario,
     };
   }
 }
