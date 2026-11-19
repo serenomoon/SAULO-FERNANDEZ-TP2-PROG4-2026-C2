@@ -1,4 +1,5 @@
 import { BadRequestException, UnauthorizedException } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 import * as bcrypt from 'bcrypt';
@@ -13,12 +14,14 @@ import {
   UsuarioSchema,
 } from '../usuarios/schemas/usuario.schema';
 
-describe('AuthService', () => {
+describe('AuthService (Sprint 1, 2 y 3)', () => {
   let authService: AuthService;
+  let jwtService: JwtService;
   let usuariosServiceMock: {
     buscarPorCorreo: ReturnType<typeof vi.fn>;
     buscarPorNombreUsuario: ReturnType<typeof vi.fn>;
     buscarPorIdentificador: ReturnType<typeof vi.fn>;
+    buscarPorId: ReturnType<typeof vi.fn>;
     crear: ReturnType<typeof vi.fn>;
   };
 
@@ -37,11 +40,18 @@ describe('AuthService', () => {
       buscarPorCorreo: vi.fn(),
       buscarPorNombreUsuario: vi.fn(),
       buscarPorIdentificador: vi.fn(),
+      buscarPorId: vi.fn(),
       crear: vi.fn(),
     };
 
+    jwtService = new JwtService({
+      secret: 'test_secret_fingolface',
+      signOptions: { expiresIn: '15m' },
+    });
+
     authService = new AuthService(
       usuariosServiceMock as unknown as UsuariosService,
+      jwtService,
     );
   });
 
@@ -173,5 +183,37 @@ describe('AuthService', () => {
     const json = doc.toJSON();
     expect(json.correo).toBe('fingolfin@valinor.com');
     expect(json).not.toHaveProperty('password');
+  });
+
+  it('debe generar token JWT con vencimiento de 15m, autorizarlo y refrescarlo', async () => {
+    const usuarioDoc: any = {
+      _id: '507f1f77bcf86cd799439011',
+      correo: 'fingolfin@valinor.com',
+      nombreUsuario: 'fingolfin',
+      perfil: PerfilUsuario.USUARIO,
+      activo: true,
+    };
+
+    usuariosServiceMock.buscarPorId.mockResolvedValue(usuarioDoc);
+
+    const token = await authService.generarToken(usuarioDoc);
+    expect(typeof token).toBe('string');
+
+    const decodificado: any = jwtService.decode(token);
+    expect(decodificado.sub).toBe('507f1f77bcf86cd799439011');
+    expect(decodificado.correo).toBe('fingolfin@valinor.com');
+    expect(decodificado.nombreUsuario).toBe('fingolfin');
+    expect(decodificado.perfil).toBe(PerfilUsuario.USUARIO);
+    expect(decodificado.exp - decodificado.iat).toBe(15 * 60);
+
+    const autorizado = await authService.autorizar(token);
+    expect(autorizado.nombreUsuario).toBe('fingolfin');
+
+    const refrescado = await authService.refrescar(token);
+    expect(typeof refrescado.token).toBe('string');
+
+    await expect(authService.autorizar('token.invalido.123')).rejects.toThrow(
+      UnauthorizedException,
+    );
   });
 });

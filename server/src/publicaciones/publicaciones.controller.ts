@@ -92,7 +92,11 @@ export class PublicacionesController {
     }
 
     const publicacion = await this.publicacionesService.crear(
-      { ...crearPublicacionDto, usuarioId },
+      {
+        titulo: crearPublicacionDto.titulo,
+        descripcion: crearPublicacionDto.descripcion,
+        usuarioId,
+      },
       imagenUrl,
     );
 

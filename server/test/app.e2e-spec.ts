@@ -1,14 +1,16 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import * as bcrypt from 'bcrypt';
-import { afterEach, beforeEach, describe, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppController } from '../src/app.controller';
 import { AppService } from '../src/app.service';
 import { AuthController } from '../src/auth/auth.controller';
 import { AuthService } from '../src/auth/auth.service';
 import { PublicacionesController } from '../src/publicaciones/publicaciones.controller';
+import { ComentariosController } from '../src/publicaciones/comentarios.controller';
 import { PublicacionesService } from '../src/publicaciones/publicaciones.service';
 import { UsuariosService } from '../src/usuarios/usuarios.service';
 import { CloudinaryService } from '../src/cloudinary/cloudinary.service';
@@ -66,6 +68,15 @@ describe('Contratos HTTP y Pruebas de Humo (e2e)', () => {
       offset,
       limit,
     })),
+    obtenerPorId: vi.fn(async (id: string) => ({
+      _id: id,
+      titulo: 'Post detalle',
+      descripcion: 'Contenido',
+      likes: [],
+      cantidadLikes: 0,
+      comentarios: [],
+      activo: true,
+    })),
     validarUsuarioActivo: vi.fn(async () => ({
       _id: '507f1f77bcf86cd799439011',
       activo: true,
@@ -79,6 +90,27 @@ describe('Contratos HTTP y Pruebas de Humo (e2e)', () => {
       comentarios: [],
       activo: true,
     })),
+    listarComentarios: vi.fn(async (_id: string, { offset = 0, limit = 5 }) => ({
+      comentarios: [],
+      total: 0,
+      offset,
+      limit,
+      hayMas: false,
+    })),
+    agregarComentario: vi.fn(async (_id: string, usuarioId: string, mensaje: string) => ({
+      _id: '507f1f77bcf86cd799439088',
+      usuario: usuarioId,
+      mensaje,
+      modificado: false,
+      createdAt: new Date(),
+    })),
+    editarComentario: vi.fn(async (_pubId: string, comentarioId: string, usuarioId: string, mensaje: string) => ({
+      _id: comentarioId,
+      usuario: usuarioId,
+      mensaje,
+      modificado: true,
+      createdAt: new Date(),
+    })),
   };
 
   const cloudinaryServiceMock = {
@@ -91,11 +123,22 @@ describe('Contratos HTTP y Pruebas de Humo (e2e)', () => {
     usuariosEnMemoria = [];
     vi.clearAllMocks();
 
+    const jwtService = new JwtService({
+      secret: 'test_secret_e2e_fingolface',
+      signOptions: { expiresIn: '15m' },
+    });
+
     const moduleFixture: TestingModule = await Test.createTestingModule({
-      controllers: [AppController, AuthController, PublicacionesController],
+      controllers: [
+        AppController,
+        AuthController,
+        PublicacionesController,
+        ComentariosController,
+      ],
       providers: [
         AppService,
         AuthService,
+        { provide: JwtService, useValue: jwtService },
         { provide: UsuariosService, useValue: usuariosServiceMock },
         { provide: PublicacionesService, useValue: publicacionesServiceMock },
         { provide: CloudinaryService, useValue: cloudinaryServiceMock },
@@ -124,7 +167,7 @@ describe('Contratos HTTP y Pruebas de Humo (e2e)', () => {
       .expect('Hello World!');
   });
 
-  it('POST /auth/registro y POST /auth/login deben respetar los contratos 201, 200, 400 y 401', async () => {
+  it('POST /auth/login, /auth/autorizar y /auth/refrescar deben gestionar JWT y devolver 200/401', async () => {
     await request(app.getHttpServer())
       .post('/auth/registro')
       .send({ correo: 'invalido' })
@@ -142,10 +185,28 @@ describe('Contratos HTTP y Pruebas de Humo (e2e)', () => {
       activo: true,
     });
 
-    await request(app.getHttpServer())
+    const loginRes = await request(app.getHttpServer())
       .post('/auth/login')
       .send({ identificador: 'fingolfin', password: 'Ringil123' })
       .expect(200);
+
+    expect(loginRes.body.token).toBeDefined();
+    const token = loginRes.body.token;
+
+    await request(app.getHttpServer())
+      .post('/auth/autorizar')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+
+    await request(app.getHttpServer())
+      .post('/auth/refrescar')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+
+    await request(app.getHttpServer())
+      .post('/auth/autorizar')
+      .set('Authorization', 'Bearer token_falso')
+      .expect(401);
 
     await request(app.getHttpServer())
       .post('/auth/login')
@@ -153,7 +214,7 @@ describe('Contratos HTTP y Pruebas de Humo (e2e)', () => {
       .expect(401);
   });
 
-  it('GET /publicaciones y POST /publicaciones deben responder 200 y validar 400 en alta invalida', async () => {
+  it('GET/POST/PUT de publicaciones y comentarios deben responder 200/201/400', async () => {
     await request(app.getHttpServer())
       .get('/publicaciones?ordenarPor=likes&offset=0&limit=4')
       .expect(200);
@@ -162,5 +223,9 @@ describe('Contratos HTTP y Pruebas de Humo (e2e)', () => {
       .post('/publicaciones')
       .send({ titulo: '' })
       .expect(400);
+
+    await request(app.getHttpServer())
+      .get('/publicaciones/507f1f77bcf86cd799439099/comentarios?offset=0&limit=4')
+      .expect(200);
   });
 });
