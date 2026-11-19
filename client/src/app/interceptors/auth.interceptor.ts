@@ -19,10 +19,12 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(peticionConToken).pipe(
     catchError((error: HttpErrorResponse) => {
-      const esRutaLoginORegistro =
-        req.url.includes('/auth/login') || req.url.includes('/auth/registro');
+      const esRutaAuthPublica =
+        req.url.includes('/auth/login') ||
+        req.url.includes('/auth/registro') ||
+        req.url.includes('/auth/autorizar');
 
-      if (error.status === 401 && !esRutaLoginORegistro) {
+      if (error.status === 401 && !esRutaAuthPublica) {
         authService.cerrarSesion();
         void router.navigate(['/login']);
       }

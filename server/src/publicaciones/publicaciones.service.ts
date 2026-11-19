@@ -200,7 +200,7 @@ export class PublicacionesService {
           $addToSet: { likes: usuarioObjId },
           $inc: { cantidadLikes: 1 },
         },
-        { new: true },
+        { returnDocument: 'after' },
       )
       .populate('usuario', CAMPOS_USUARIO_POPULATE)
       .populate('comentarios.usuario', CAMPOS_USUARIO_POPULATE)
@@ -245,7 +245,7 @@ export class PublicacionesService {
           $pull: { likes: usuarioObjId },
           $inc: { cantidadLikes: -1 },
         },
-        { new: true },
+        { returnDocument: 'after' },
       )
       .populate('usuario', CAMPOS_USUARIO_POPULATE)
       .populate('comentarios.usuario', CAMPOS_USUARIO_POPULATE)

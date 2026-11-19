@@ -11,6 +11,7 @@ import {
 import { ModalService } from './modal.service';
 import { environment } from '../../environments/environment';
 
+const TIEMPO_AVISO_ANTES_EXPIRAR_MS = 5 * 60 * 1000;
 const TIEMPO_AVISO_MS = 10 * 60 * 1000;
 const TIEMPO_EXPIRACION_MS = 15 * 60 * 1000;
 
@@ -24,9 +25,8 @@ export class AuthService {
 
   private readonly baseUrl = environment.apiUrl;
   private readonly apiUrl = `${this.baseUrl}/auth`;
-  private readonly storageKey = 'usuario_sesion';
+  private readonly storageKey = 'usuario';
   private readonly tokenKey = 'token';
-  private readonly legacyTokenKey = 'token_jwt';
 
   private timerAvisoId: ReturnType<typeof setTimeout> | null = null;
   private timerExpiracionId: ReturnType<typeof setTimeout> | null = null;
@@ -43,6 +43,16 @@ export class AuthService {
     const seg = total % 60;
     return `${String(min).padStart(2, '0')}:${String(seg).padStart(2, '0')}`;
   });
+
+  constructor() {
+    localStorage.removeItem('token_jwt');
+    localStorage.removeItem('usuario_sesion');
+
+    const token = this.tokenActual();
+    if (this.usuarioActual() && token) {
+      this.iniciarContadorDesdeToken(token);
+    }
+  }
 
   registrar(datosFormulario: FormData): Observable<RespuestaAuth> {
     return this.http
@@ -108,13 +118,7 @@ export class AuthService {
   }
 
   obtenerToken(): string | null {
-    return (
-      this.tokenActual() ||
-      localStorage.getItem(this.tokenKey) ||
-      localStorage.getItem(this.legacyTokenKey) ||
-      localStorage.getItem('access_token') ||
-      localStorage.getItem('jwt')
-    );
+    return this.tokenActual() || localStorage.getItem(this.tokenKey);
   }
 
   cerrarSesion(): void {
@@ -147,12 +151,39 @@ export class AuthService {
     return `${this.baseUrl}${fotoPerfilUrl}`;
   }
 
+  private obtenerMsRestantesDeToken(token: string): number {
+    try {
+      const partes = token.split('.');
+      if (partes.length !== 3) {
+        return TIEMPO_EXPIRACION_MS;
+      }
+      const base64 = partes[1].replace(/-/g, '+').replace(/_/g, '/');
+      const payload = JSON.parse(atob(base64)) as { exp?: number };
+      if (!payload.exp) {
+        return TIEMPO_EXPIRACION_MS;
+      }
+      return Math.max(0, payload.exp * 1000 - Date.now());
+    } catch {
+      return TIEMPO_EXPIRACION_MS;
+    }
+  }
+
+  private iniciarContadorDesdeToken(token: string): void {
+    const expiracionMs = this.obtenerMsRestantesDeToken(token);
+    if (expiracionMs <= 0) {
+      this.limpiarEstadoSesion();
+      return;
+    }
+    const avisoMs = Math.max(0, expiracionMs - TIEMPO_AVISO_ANTES_EXPIRAR_MS);
+    this.iniciarContadorSesion(avisoMs, expiracionMs);
+  }
+
   iniciarContadorSesion(
     avisoMs: number = TIEMPO_AVISO_MS,
     expiracionMs: number = TIEMPO_EXPIRACION_MS,
   ): void {
     this.detenerContadorSesion();
-    this.segundosRestantes.set(Math.floor(expiracionMs / 1000));
+    this.segundosRestantes.set(Math.ceil(expiracionMs / 1000));
 
     this.intervaloSegundosId = setInterval(() => {
       this.segundosRestantes.update((s) => Math.max(0, s - 1));
@@ -202,14 +233,11 @@ export class AuthService {
 
   private guardarSesion(usuario: Usuario, token: string): void {
     this.usuarioActual.set(usuario);
-    const jsonUsuario = JSON.stringify(usuario);
-    localStorage.setItem(this.storageKey, jsonUsuario);
-    localStorage.setItem('usuario', jsonUsuario);
+    localStorage.setItem(this.storageKey, JSON.stringify(usuario));
     if (token) {
       this.tokenActual.set(token);
       localStorage.setItem(this.tokenKey, token);
-      localStorage.setItem(this.legacyTokenKey, token);
-      this.iniciarContadorSesion();
+      this.iniciarContadorDesdeToken(token);
     }
   }
 
@@ -218,16 +246,15 @@ export class AuthService {
     this.usuarioActual.set(null);
     this.tokenActual.set(null);
     localStorage.removeItem(this.storageKey);
-    localStorage.removeItem('usuario');
+    localStorage.removeItem('usuario_sesion');
     localStorage.removeItem(this.tokenKey);
-    localStorage.removeItem(this.legacyTokenKey);
-    localStorage.removeItem('access_token');
-    localStorage.removeItem('jwt');
+    localStorage.removeItem('token_jwt');
   }
 
   private recuperarDeStorage(): Usuario | null {
     const guardado =
-      localStorage.getItem(this.storageKey) || localStorage.getItem('usuario');
+      localStorage.getItem(this.storageKey) ||
+      localStorage.getItem('usuario_sesion');
     if (!guardado) {
       return null;
     }
@@ -235,7 +262,6 @@ export class AuthService {
       return JSON.parse(guardado) as Usuario;
     } catch {
       localStorage.removeItem(this.storageKey);
-      localStorage.removeItem('usuario');
       return null;
     }
   }
@@ -243,9 +269,7 @@ export class AuthService {
   private recuperarTokenDeStorage(): string | null {
     return (
       localStorage.getItem(this.tokenKey) ||
-      localStorage.getItem(this.legacyTokenKey) ||
-      localStorage.getItem('access_token') ||
-      localStorage.getItem('jwt')
+      localStorage.getItem('token_jwt')
     );
   }
 }
