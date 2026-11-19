@@ -1,7 +1,15 @@
 .perfil-contenedor {
   display: flex;
   justify-content: center;
-  padding: 0.5rem 0 2rem;
+  padding: 0.5rem 0 2.5rem;
+}
+
+.perfil-columna {
+  max-width: 740px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
 }
 
 .perfil-tarjeta {
@@ -9,7 +17,6 @@
   border-radius: 18px;
   border: 1px solid var(--borde-mithril);
   box-shadow: 0 18px 35px rgba(0, 0, 0, 0.65);
-  max-width: 720px;
   width: 100%;
   overflow: hidden;
 }
@@ -144,6 +151,51 @@
     color: #ffffff;
     font-size: 0.95rem;
   }
+}
+
+.mis-publicaciones-seccion {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+
+  .seccion-titulo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+
+    h2 {
+      margin: 0;
+      font-size: 1.3rem;
+      color: #ffffff;
+    }
+
+    .link-ir-muro {
+      color: var(--oro-valinor);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+}
+
+.lista-mis-pubs {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.estado-mis-pubs {
+  background: var(--bg-tarjeta);
+  border: 1px solid var(--borde-mithril);
+  border-radius: 14px;
+  padding: 2rem;
+  text-align: center;
+  color: var(--texto-secundario);
 }
 
 .perfil-sin-sesion {

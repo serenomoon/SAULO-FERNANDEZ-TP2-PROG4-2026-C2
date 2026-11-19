@@ -1,0 +1,110 @@
+<article class="pub-tarjeta">
+  <header class="pub-encabezado">
+    <div class="pub-autor">
+      <img
+        [src]="authService.obtenerUrlImagen(publicacion().usuario.fotoPerfilUrl)"
+        [alt]="publicacion().usuario.nombreUsuario"
+        class="pub-avatar"
+      />
+      <div class="pub-autor-info">
+        <div class="nombre-linea">
+          <strong>
+            {{ publicacion().usuario.nombre }} {{ publicacion().usuario.apellido }}
+          </strong>
+          <span class="pub-arroba">&#64;{{ publicacion().usuario.nombreUsuario }}</span>
+        </div>
+        <time class="pub-fecha">
+          {{ publicacion().createdAt | date: 'dd/MM/yyyy HH:mm' }}
+        </time>
+      </div>
+    </div>
+
+    @if (esPropia()) {
+      @if (!confirmandoEliminacion()) {
+        <button
+          type="button"
+          class="btn-icono-eliminar"
+          title="Eliminar mi publicación"
+          (click)="pedirConfirmacionEliminar()"
+        >
+          Eliminar
+        </button>
+      } @else {
+        <div class="confirmacion-inline">
+          <span>¿Borrar?</span>
+          <button
+            type="button"
+            class="btn-confirmar-si"
+            (click)="confirmarEliminar()"
+          >
+            Sí
+          </button>
+          <button
+            type="button"
+            class="btn-confirmar-no"
+            (click)="cancelarEliminar()"
+          >
+            No
+          </button>
+        </div>
+      }
+    }
+  </header>
+
+  <div class="pub-cuerpo">
+    <h3 class="pub-titulo">{{ publicacion().titulo }}</h3>
+    <p class="pub-descripcion">{{ publicacion().descripcion }}</p>
+
+    @if (publicacion().imagenUrl; as imgUrl) {
+      <div class="pub-imagen-contenedor">
+        <img
+          [src]="authService.obtenerUrlImagen(imgUrl)"
+          [alt]="publicacion().titulo"
+          class="pub-imagen"
+        />
+      </div>
+    }
+  </div>
+
+  <footer class="pub-pie">
+    <button
+      type="button"
+      class="btn-like"
+      [class.like-activo]="dioMeGusta()"
+      [disabled]="procesandoLike()"
+      (click)="alClickearMeGusta()"
+    >
+      <span class="icono-corazon">{{ dioMeGusta() ? '♥' : '♡' }}</span>
+      <span>Me gusta</span>
+      <span class="contador-likes">{{ publicacion().cantidadLikes }}</span>
+    </button>
+  </footer>
+
+  @if (mostrarComentarios()) {
+    <section class="pub-comentarios">
+      <h4 class="comentarios-titulo">
+        Comentarios ({{ publicacion().comentarios?.length || 0 }})
+      </h4>
+
+      @if (publicacion().comentarios?.length) {
+        <ul class="comentarios-lista">
+          @for (com of publicacion().comentarios; track com._id || $index) {
+            <li class="comentario-item">
+              <div class="comentario-cabecera">
+                <strong>
+                  &#64;{{ com.usuario?.nombreUsuario || 'usuario' }}
+                </strong>
+                @if (com.createdAt) {
+                  <span>{{ com.createdAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+                }
+              </div>
+              <p>{{ com.mensaje }}</p>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="sin-comentarios">Sin comentarios en esta publicación.</p>
+      }
+    </section>
+  }
+</article>
