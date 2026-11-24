@@ -8,8 +8,11 @@ import { RegistroComponent } from './pages/registro/registro';
 import { PublicacionesComponent } from './pages/publicaciones/publicaciones';
 import { AuthService } from './services/auth.service';
 import { ModalService } from './services/modal.service';
+import { TiempoRelativoPipe } from './pipes/tiempo-relativo.pipe';
+import { TruncarTextoPipe } from './pipes/truncar-texto.pipe';
+import { RolEtiquetaPipe } from './pipes/rol-etiqueta.pipe';
 
-describe('App y Pruebas del Sprint 1, 2 y 3', () => {
+describe('App y Pruebas del Sprint 1, 2, 3 y 4', () => {
   beforeEach(async () => {
     localStorage.clear();
     await TestBed.configureTestingModule({
@@ -24,32 +27,84 @@ describe('App y Pruebas del Sprint 1, 2 y 3', () => {
     expect(app).toBeTruthy();
   });
 
-  it('debe renderizar la barra de navegacion con la marca Fingolface y los 4 enlaces', async () => {
+  it('debe renderizar la barra de navegacion con enlaces acordes al estado de sesion', async () => {
     const fixture = TestBed.createComponent(App);
+    const authService = TestBed.inject(AuthService);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('.marca-texto')?.textContent).toContain(
       'Fingolface',
     );
-    const links = compiled.querySelectorAll('.navbar-links a');
-    expect(links.length).toBe(4);
+    expect(compiled.querySelectorAll('.navbar-links a').length).toBe(2);
+
+    authService.usuarioActual.set({
+      _id: '507f1f77bcf86cd799439011',
+      nombre: 'Fingolfin',
+      apellido: 'Noldor',
+      correo: 'fingolfin@valinor.com',
+      nombreUsuario: 'fingolfin',
+      fechaNacimiento: '1999-05-10',
+      descripcionBreve: 'Alto Rey',
+      fotoPerfilUrl: 'https://res.cloudinary.com/foto.png',
+      perfil: 'administrador',
+      activo: true,
+    });
+    fixture.detectChanges();
+    expect(compiled.querySelectorAll('.navbar-links a').length).toBe(4);
   });
 
-  it('debe navegar correctamente por las rutas principales y detalle de publicacion', async () => {
+  it('debe proteger rutas privadas con authGuard y rutas de admin con adminGuard', async () => {
     const fixture = TestBed.createComponent(App);
     const router = TestBed.inject(Router);
+    const authService = TestBed.inject(AuthService);
     await fixture.whenStable();
 
-    for (const ruta of [
-      '/login',
-      '/registro',
-      '/publicaciones',
-      '/mi-perfil',
-    ]) {
-      await router.navigateByUrl(ruta);
-      await fixture.whenStable();
-      expect(router.url).toBe(ruta);
-    }
+    await router.navigateByUrl('/publicaciones');
+    await fixture.whenStable();
+    expect(router.url).toBe('/login');
+
+    authService.tokenActual.set('token-prueba');
+    authService.usuarioActual.set({
+      _id: '507f1f77bcf86cd799439011',
+      nombre: 'Fingolfin',
+      apellido: 'Noldor',
+      correo: 'fingolfin@valinor.com',
+      nombreUsuario: 'fingolfin',
+      fechaNacimiento: '1999-05-10',
+      descripcionBreve: 'Alto Rey',
+      fotoPerfilUrl: 'https://res.cloudinary.com/foto.png',
+      perfil: 'usuario',
+      activo: true,
+    });
+
+    await router.navigateByUrl('/publicaciones');
+    await fixture.whenStable();
+    expect(router.url).toBe('/publicaciones');
+
+    await router.navigateByUrl('/dashboard/usuarios');
+    await fixture.whenStable();
+    expect(router.url).toBe('/publicaciones');
+
+    authService.usuarioActual.update((u) =>
+      u ? { ...u, perfil: 'administrador' } : null,
+    );
+
+    await router.navigateByUrl('/dashboard/usuarios');
+    await fixture.whenStable();
+    expect(router.url).toBe('/dashboard/usuarios');
+  });
+
+  it('debe transformar correctamente las 3 pipes propias', () => {
+    const tiempoPipe = new TiempoRelativoPipe();
+    const truncarPipe = new TruncarTextoPipe();
+    const rolPipe = new RolEtiquetaPipe();
+
+    expect(tiempoPipe.transform(new Date())).toBe('hace unos segundos');
+    expect(truncarPipe.transform('Texto muy largo para probar', 10)).toBe(
+      'Texto muy...',
+    );
+    expect(rolPipe.transform('administrador')).toBe('Administrador');
+    expect(rolPipe.transform('usuario')).toBe('Usuario');
   });
 
   it('debe revocar las Object URLs al reemplazar la foto o destruir el componente de registro', () => {

@@ -15,16 +15,32 @@
           <img
             [src]="authService.obtenerUrlImagen(pub.usuario.fotoPerfilUrl)"
             [alt]="pub.usuario.nombreUsuario"
+            appImagenFallback
             class="autor-avatar"
           />
           <div>
             <strong>{{ pub.usuario.nombre }} {{ pub.usuario.apellido }}</strong>
             <span class="autor-arroba">&#64;{{ pub.usuario.nombreUsuario }}</span>
-            <time class="detalle-fecha">
-              {{ pub.createdAt | date: 'dd/MM/yyyy HH:mm' }}
+            <time class="detalle-fecha" [title]="pub.createdAt | date: 'dd/MM/yyyy HH:mm'">
+              {{ pub.createdAt | tiempoRelativo }}
             </time>
           </div>
         </div>
+
+        @if (puedeEliminarPublicacion()) {
+          <button
+            type="button"
+            class="btn-baja-detalle"
+            [disabled]="eliminandoPublicacion()"
+            (click)="solicitarBajaPublicacion()"
+          >
+            @if (eliminandoPublicacion()) {
+              Eliminando...
+            } @else {
+              Dar de baja publicación
+            }
+          </button>
+        }
       </header>
 
       <div class="detalle-cuerpo">
@@ -144,7 +160,11 @@
                   (ngSubmit)="guardarEdicion(com)"
                   class="edicion-comentario-form"
                 >
-                  <textarea rows="2" formControlName="mensaje"></textarea>
+                  <textarea
+                    rows="2"
+                    formControlName="mensaje"
+                    [appAutoFocus]="true"
+                  ></textarea>
                   <div class="edicion-acciones">
                     <button
                       type="button"

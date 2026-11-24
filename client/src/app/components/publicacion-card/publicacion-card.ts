@@ -10,11 +10,22 @@ import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Publicacion } from '../../models/publicacion.interface';
 import { AuthService } from '../../services/auth.service';
+import { TiempoRelativoPipe } from '../../pipes/tiempo-relativo.pipe';
+import { TruncarTextoPipe } from '../../pipes/truncar-texto.pipe';
+import { ImagenFallbackDirective } from '../../directives/imagen-fallback.directive';
+import { ResaltarAdminDirective } from '../../directives/resaltar-admin.directive';
 
 @Component({
   selector: 'app-publicacion-card',
   standalone: true,
-  imports: [DatePipe, RouterLink],
+  imports: [
+    DatePipe,
+    RouterLink,
+    TiempoRelativoPipe,
+    TruncarTextoPipe,
+    ImagenFallbackDirective,
+    ResaltarAdminDirective,
+  ],
   templateUrl: './publicacion-card.html',
   styleUrl: './publicacion-card.scss',
 })
@@ -46,6 +57,12 @@ export class PublicacionCardComponent {
     }
     return this.publicacion().usuario?._id === uid;
   });
+
+  readonly esAdmin = computed(
+    () => this.authService.usuarioActual()?.perfil === 'administrador',
+  );
+
+  readonly puedeEliminar = computed(() => this.esPropia() || this.esAdmin());
 
   alClickearMeGusta(): void {
     if (this.procesandoLike()) {

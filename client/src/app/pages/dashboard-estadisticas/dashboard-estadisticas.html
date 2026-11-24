@@ -1,0 +1,100 @@
+<section class="estadisticas-contenedor">
+  <header class="estadisticas-cabecera">
+    <div>
+      <h1>Estadísticas de Fingolface</h1>
+      <p>Analizá actividad de publicaciones y comentarios en el lapso elegido.</p>
+    </div>
+
+    <form
+      [formGroup]="formularioRango"
+      (ngSubmit)="cargarEstadisticas()"
+      class="filtro-rango"
+    >
+      <label class="campo-fecha">
+        <span>Desde</span>
+        <input type="date" formControlName="desde" />
+      </label>
+
+      <label class="campo-fecha">
+        <span>Hasta</span>
+        <input type="date" formControlName="hasta" />
+      </label>
+
+      <button type="submit" class="btn-filtrar" [disabled]="cargando()">
+        @if (cargando()) {
+          Consultando...
+        } @else {
+          Aplicar lapso
+        }
+      </button>
+    </form>
+  </header>
+
+  <div class="resumen-tarjetas">
+    <div class="kpi-card">
+      <span class="kpi-label">Publicaciones en el lapso</span>
+      <strong class="kpi-valor">{{ datosPublicaciones()?.total ?? 0 }}</strong>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">Comentarios en el lapso</span>
+      <strong class="kpi-valor">
+        {{ datosComentariosTiempo()?.total ?? 0 }}
+      </strong>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">Publicaciones comentadas</span>
+      <strong class="kpi-valor">
+        {{ datosComentariosPublicacion()?.datos?.length ?? 0 }}
+      </strong>
+    </div>
+  </div>
+
+  <div class="graficos-grilla">
+    <article class="grafico-card">
+      <h2>Publicaciones por usuario (Barras)</h2>
+      @if (datosPublicaciones()?.datos?.length) {
+        <div class="canvas-envoltura">
+          <canvas #canvasPublicacionesUsuario></canvas>
+        </div>
+      } @else {
+        <p class="sin-datos">
+          No se registraron publicaciones en el lapso seleccionado.
+        </p>
+      }
+    </article>
+
+    <article class="grafico-card">
+      <h2>Comentarios en el tiempo (Líneas)</h2>
+      @if (datosComentariosTiempo()?.datos?.length) {
+        <div class="canvas-envoltura">
+          <canvas #canvasComentariosTiempo></canvas>
+        </div>
+      } @else {
+        <p class="sin-datos">
+          No se registraron comentarios en el lapso seleccionado.
+        </p>
+      }
+    </article>
+
+    <article class="grafico-card grafico-ancho">
+      <h2>Comentarios por publicación (Dona)</h2>
+      @if (datosComentariosPublicacion()?.datos?.length) {
+        <div class="canvas-envoltura dona">
+          <canvas #canvasComentariosPublicacion></canvas>
+        </div>
+        <ul class="detalle-lista">
+          @for (item of datosComentariosPublicacion()?.datos; track item.publicacionId) {
+            <li>
+              <span>{{ item.titulo | truncarTexto: 60 }}</span>
+              <strong>{{ item.cantidad }} comentarios</strong>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="sin-datos">
+          No hay comentarios por publicación en el lapso seleccionado.
+        </p>
+      }
+    </article>
+  </div>
+</section>

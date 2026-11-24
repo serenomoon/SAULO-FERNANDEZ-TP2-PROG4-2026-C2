@@ -2,11 +2,13 @@ import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { ModalService } from '../../services/modal.service';
+import { RolEtiquetaPipe } from '../../pipes/rol-etiqueta.pipe';
+import { ResaltarAdminDirective } from '../../directives/resaltar-admin.directive';
 
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, RolEtiquetaPipe, ResaltarAdminDirective],
   templateUrl: './navbar.html',
   styleUrl: './navbar.scss',
 })

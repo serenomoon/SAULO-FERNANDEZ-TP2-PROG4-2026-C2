@@ -270,7 +270,7 @@ export class PublicacionesComponent implements OnInit, OnDestroy {
         this.cargarPublicaciones();
         this.modalService.mostrar(
           'Publicación eliminada',
-          'Tu publicación fue dada de baja correctamente.',
+          'La publicación fue dada de baja correctamente.',
           'info',
         );
       },

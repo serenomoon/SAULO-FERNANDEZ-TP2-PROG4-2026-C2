@@ -5,6 +5,9 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { PublicacionesService } from '../../services/publicaciones.service';
 import { ModalService } from '../../services/modal.service';
+import { TiempoRelativoPipe } from '../../pipes/tiempo-relativo.pipe';
+import { ImagenFallbackDirective } from '../../directives/imagen-fallback.directive';
+import { AutoFocusDirective } from '../../directives/auto-foco.directive';
 import {
   ComentarioPublicacion,
   Publicacion,
@@ -13,7 +16,14 @@ import {
 @Component({
   selector: 'app-publicacion-detalle',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, DatePipe],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    DatePipe,
+    TiempoRelativoPipe,
+    ImagenFallbackDirective,
+    AutoFocusDirective,
+  ],
   templateUrl: './publicacion-detalle.html',
   styleUrl: './publicacion-detalle.scss',
 })
@@ -28,6 +38,7 @@ export class PublicacionDetalleComponent implements OnInit {
   readonly publicacion = signal<Publicacion | null>(null);
   readonly cargandoPublicacion = signal(true);
   readonly procesandoLike = signal(false);
+  readonly eliminandoPublicacion = signal(false);
 
   readonly comentarios = signal<ComentarioPublicacion[]>([]);
   readonly totalComentarios = signal(0);
@@ -54,6 +65,17 @@ export class PublicacionDetalleComponent implements OnInit {
       return false;
     }
     return pub.likes.includes(uid);
+  });
+
+  readonly puedeEliminarPublicacion = computed(() => {
+    const pub = this.publicacion();
+    const usuario = this.authService.usuarioActual();
+    if (!pub || !usuario) {
+      return false;
+    }
+    return (
+      pub.usuario?._id === usuario._id || usuario.perfil === 'administrador'
+    );
   });
 
   ngOnInit(): void {
@@ -239,5 +261,42 @@ export class PublicacionDetalleComponent implements OnInit {
         this.modalService.mostrar('Aviso', msg, 'error');
       },
     });
+  }
+
+  solicitarBajaPublicacion(): void {
+    const pub = this.publicacion();
+    const usuario = this.authService.usuarioActual();
+    if (!pub || !usuario || this.eliminandoPublicacion()) {
+      return;
+    }
+
+    this.modalService.confirmar(
+      'Dar de baja publicación',
+      'Esta publicación y sus comentarios dejarán de estar disponibles. ¿Confirmás la baja?',
+      () => {
+        this.eliminandoPublicacion.set(true);
+        this.publicacionesService
+          .eliminar(pub._id, usuario._id)
+          .subscribe({
+            next: () => {
+              this.eliminandoPublicacion.set(false);
+              this.modalService.mostrar(
+                'Publicación dada de baja',
+                'La publicación fue eliminada correctamente.',
+                'exito',
+              );
+              void this.router.navigate(['/publicaciones']);
+            },
+            error: (err) => {
+              this.eliminandoPublicacion.set(false);
+              const msg =
+                err.error?.message || 'No se pudo dar de baja la publicación.';
+              this.modalService.mostrar('Error', msg, 'error');
+            },
+          });
+      },
+      'Sí, dar de baja',
+      'Cancelar',
+    );
   }
 }

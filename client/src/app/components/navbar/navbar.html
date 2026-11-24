@@ -6,21 +6,35 @@
     </a>
 
     <nav class="navbar-links">
-      <a routerLink="/login" routerLinkActive="activo">Login</a>
-      <a routerLink="/registro" routerLinkActive="activo">Registro</a>
-      <a routerLink="/publicaciones" routerLinkActive="activo">Publicaciones</a>
-      <a routerLink="/mi-perfil" routerLinkActive="activo">Mi Perfil</a>
+      @if (authService.usuarioActual(); as usuario) {
+        <a routerLink="/publicaciones" routerLinkActive="activo">Publicaciones</a>
+        <a routerLink="/mi-perfil" routerLinkActive="activo">Mi Perfil</a>
+        @if (usuario.perfil === 'administrador') {
+          <a routerLink="/dashboard/usuarios" routerLinkActive="activo">Usuarios</a>
+          <a routerLink="/dashboard/estadisticas" routerLinkActive="activo">
+            Estadísticas
+          </a>
+        }
+      } @else {
+        <a routerLink="/login" routerLinkActive="activo">Login</a>
+        <a routerLink="/registro" routerLinkActive="activo">Registro</a>
+      }
     </nav>
 
     <div class="navbar-usuario">
       @if (authService.usuarioActual(); as usuario) {
-        <div class="chip-usuario">
+        <div
+          class="chip-usuario"
+          [appResaltarAdmin]="usuario.perfil === 'administrador'"
+        >
           @if (authService.segundosRestantes() > 0) {
             <span class="chip-tiempo" title="Tiempo restante de sesión">
               ⏱ {{ authService.tiempoRestanteFormateado() }}
             </span>
           }
-          <span class="chip-arroba">&#64;{{ usuario.nombreUsuario }}</span>
+          <span class="chip-arroba">
+            &#64;{{ usuario.nombreUsuario }} ({{ usuario.perfil | rolEtiqueta }})
+          </span>
           <button type="button" class="btn-salir" (click)="salir()">
             Salir
           </button>

@@ -1,9 +1,13 @@
-<article class="pub-tarjeta">
+<article
+  class="pub-tarjeta"
+  [appResaltarAdmin]="publicacion().usuario.perfil === 'administrador'"
+>
   <header class="pub-encabezado">
     <div class="pub-autor">
       <img
         [src]="authService.obtenerUrlImagen(publicacion().usuario.fotoPerfilUrl)"
         [alt]="publicacion().usuario.nombreUsuario"
+        appImagenFallback
         class="pub-avatar"
       />
       <div class="pub-autor-info">
@@ -13,18 +17,18 @@
           </strong>
           <span class="pub-arroba">&#64;{{ publicacion().usuario.nombreUsuario }}</span>
         </div>
-        <time class="pub-fecha">
-          {{ publicacion().createdAt | date: 'dd/MM/yyyy HH:mm' }}
+        <time class="pub-fecha" [title]="publicacion().createdAt | date: 'dd/MM/yyyy HH:mm'">
+          {{ publicacion().createdAt | tiempoRelativo }}
         </time>
       </div>
     </div>
 
-    @if (esPropia()) {
+    @if (puedeEliminar()) {
       @if (!confirmandoEliminacion()) {
         <button
           type="button"
           class="btn-icono-eliminar"
-          title="Eliminar mi publicación"
+          [title]="esPropia() ? 'Eliminar mi publicación' : 'Dar de baja publicación (Admin)'"
           (click)="pedirConfirmacionEliminar()"
         >
           Eliminar
@@ -55,7 +59,7 @@
     <a [routerLink]="['/publicaciones', publicacion()._id]" class="pub-titulo-link">
       <h3 class="pub-titulo">{{ publicacion().titulo }}</h3>
     </a>
-    <p class="pub-descripcion">{{ publicacion().descripcion }}</p>
+    <p class="pub-descripcion">{{ publicacion().descripcion | truncarTexto: 220 }}</p>
 
     @if (publicacion().imagenUrl; as imgUrl) {
       <a
@@ -65,6 +69,7 @@
         <img
           [src]="authService.obtenerUrlImagen(imgUrl)"
           [alt]="publicacion().titulo"
+          appImagenFallback
           class="pub-imagen"
         />
       </a>

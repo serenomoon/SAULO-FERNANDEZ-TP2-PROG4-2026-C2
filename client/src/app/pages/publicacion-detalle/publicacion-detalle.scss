@@ -67,6 +67,36 @@
   gap: 1.25rem;
 }
 
+.detalle-encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.btn-baja-detalle {
+  background: rgba(153, 27, 27, 0.25);
+  color: #fca5a5;
+  border: 1px solid var(--error-morgoth);
+  border-radius: 10px;
+  padding: 0.5rem 0.95rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover:not(:disabled) {
+    background: #991b1b;
+    color: #ffffff;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
 .autor-bloque {
   display: flex;
   align-items: center;

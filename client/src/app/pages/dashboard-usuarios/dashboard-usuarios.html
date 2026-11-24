@@ -1,0 +1,233 @@
+<section class="dashboard-contenedor">
+  <header class="dashboard-cabecera">
+    <div>
+      <h1>Panel de Usuarios</h1>
+      <p>Administrá cuentas, roles y bajas/altas lógicas de Fingolface.</p>
+    </div>
+    <span class="badge-total">{{ usuarios().length }} usuarios</span>
+  </header>
+
+  <div class="dashboard-grilla">
+    <section class="panel-formulario">
+      <h2>Crear nuevo usuario</h2>
+
+      <form
+        [formGroup]="formularioUsuario"
+        (ngSubmit)="crearUsuario()"
+        class="form-usuario"
+        novalidate
+      >
+        <div class="fila-doble">
+          <div class="campo">
+            <label for="u-nombre">Nombre</label>
+            <input
+              id="u-nombre"
+              type="text"
+              formControlName="nombre"
+              [appAutoFocus]="true"
+              placeholder="Ej: Fingolfin"
+            />
+          </div>
+
+          <div class="campo">
+            <label for="u-apellido">Apellido</label>
+            <input
+              id="u-apellido"
+              type="text"
+              formControlName="apellido"
+              placeholder="Ej: Noldor"
+            />
+          </div>
+        </div>
+
+        <div class="fila-doble">
+          <div class="campo">
+            <label for="u-correo">Correo electrónico</label>
+            <input
+              id="u-correo"
+              type="email"
+              formControlName="correo"
+              placeholder="usuario@valinor.com"
+            />
+          </div>
+
+          <div class="campo">
+            <label for="u-username">Nombre de usuario</label>
+            <input
+              id="u-username"
+              type="text"
+              formControlName="nombreUsuario"
+              placeholder="fingolfin"
+            />
+          </div>
+        </div>
+
+        <div class="fila-doble">
+          <div class="campo">
+            <label for="u-password">Contraseña</label>
+            <input
+              id="u-password"
+              type="password"
+              formControlName="password"
+              placeholder="Mín. 8, 1 mayúscula y 1 número"
+            />
+          </div>
+
+          <div class="campo">
+            <label for="u-repetir">Repetir contraseña</label>
+            <input
+              id="u-repetir"
+              type="password"
+              formControlName="repetirPassword"
+              placeholder="Repetí la contraseña"
+            />
+          </div>
+        </div>
+
+        @if (
+          formularioUsuario.errors?.['passwordsNoCoinciden'] &&
+          formularioUsuario.get('repetirPassword')?.touched
+        ) {
+          <p class="msg-error">Las contraseñas no coinciden.</p>
+        }
+
+        <div class="fila-doble">
+          <div class="campo">
+            <label for="u-fecha">Fecha de nacimiento</label>
+            <input
+              id="u-fecha"
+              type="date"
+              formControlName="fechaNacimiento"
+            />
+          </div>
+
+          <div class="campo">
+            <span class="label-radios">Perfil del usuario</span>
+            <div class="grupo-radios">
+              <label class="radio-opcion">
+                <input type="radio" formControlName="perfil" value="usuario" />
+                <span>Usuario</span>
+              </label>
+              <label class="radio-opcion">
+                <input
+                  type="radio"
+                  formControlName="perfil"
+                  value="administrador"
+                />
+                <span>Administrador</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="campo">
+          <label for="u-desc">Descripción breve</label>
+          <textarea
+            id="u-desc"
+            rows="2"
+            formControlName="descripcionBreve"
+            placeholder="Breve presentación del usuario..."
+          ></textarea>
+        </div>
+
+        <div class="campo">
+          <label for="u-foto">Foto de perfil</label>
+          <input
+            id="u-foto"
+            type="file"
+            accept="image/*"
+            (change)="alSeleccionarFoto($event)"
+          />
+          @if (errorFoto()) {
+            <p class="msg-error">{{ errorFoto() }}</p>
+          }
+          @if (previsualizacionFoto(); as preview) {
+            <img [src]="preview" alt="Previsualización" class="preview-avatar" />
+          }
+        </div>
+
+        <button
+          type="submit"
+          class="btn-crear"
+          [disabled]="enviando()"
+        >
+          @if (enviando()) {
+            Creando usuario...
+          } @else {
+            Registrar usuario
+          }
+        </button>
+      </form>
+    </section>
+
+    <section class="panel-listado">
+      <h2>Usuarios registrados</h2>
+
+      @if (cargando()) {
+        <p class="estado-vacio">Cargando usuarios...</p>
+      } @else if (usuarios().length === 0) {
+        <p class="estado-vacio">No hay usuarios cargados todavía.</p>
+      } @else {
+        <div class="lista-usuarios">
+          @for (u of usuarios(); track u._id) {
+            <article
+              class="usuario-card"
+              [class.inactivo]="!u.activo"
+              [appResaltarAdmin]="u.perfil === 'administrador'"
+            >
+              <div class="usuario-principal">
+                <img
+                  [src]="authService.obtenerUrlImagen(u.fotoPerfilUrl)"
+                  [alt]="u.nombreUsuario"
+                  appImagenFallback
+                  class="usuario-avatar"
+                />
+                <div class="usuario-datos">
+                  <div class="usuario-linea-top">
+                    <strong>{{ u.nombre }} {{ u.apellido }}</strong>
+                    <span class="chip-rol" [class.admin]="u.perfil === 'administrador'">
+                      {{ u.perfil | rolEtiqueta }}
+                    </span>
+                    <span class="chip-estado" [class.deshabilitado]="!u.activo">
+                      {{ u.activo ? 'Activo' : 'Deshabilitado' }}
+                    </span>
+                  </div>
+                  <span class="usuario-meta">
+                    &#64;{{ u.nombreUsuario }} · {{ u.correo }}
+                  </span>
+                  <p class="usuario-desc">
+                    {{ u.descripcionBreve | truncarTexto: 90 }}
+                  </p>
+                  <span class="usuario-fecha">
+                    Nacimiento: {{ u.fechaNacimiento | date: 'dd/MM/yyyy' }}
+                  </span>
+                </div>
+              </div>
+
+              <div class="usuario-acciones">
+                @if (!esUsuarioActual(u)) {
+                  <button
+                    type="button"
+                    [class]="u.activo ? 'btn-deshabilitar' : 'btn-habilitar'"
+                    [disabled]="procesandoId() === u._id"
+                    (click)="alternarEstadoUsuario(u)"
+                  >
+                    @if (procesandoId() === u._id) {
+                      Procesando...
+                    } @else if (u.activo) {
+                      Deshabilitar
+                    } @else {
+                      Habilitar
+                    }
+                  </button>
+                } @else {
+                  <span class="etiqueta-propia">Tu cuenta</span>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </section>
+  </div>
+</section>
