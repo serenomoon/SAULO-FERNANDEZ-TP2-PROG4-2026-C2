@@ -93,6 +93,16 @@
   border-radius: 999px;
   border: 1px solid var(--oro-valinor);
 
+  .chip-tiempo {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--azul-ringil);
+    background-color: rgba(56, 189, 248, 0.12);
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+  }
+
   .chip-arroba {
     font-size: 0.85rem;
     font-weight: 600;

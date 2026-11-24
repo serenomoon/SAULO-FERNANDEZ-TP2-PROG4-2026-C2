@@ -7,36 +7,69 @@ export interface EstadoModal {
   titulo: string;
   mensaje: string;
   tipo: TipoModal;
+  esConfirmacion?: boolean;
+  textoConfirmar?: string;
+  textoCancelar?: string;
+  accionConfirmar?: (() => void) | null;
 }
 
 @Injectable({
   providedIn: 'root',
 })
 export class ModalService {
-  // usamos un signal para manejar el estado reactivo del modal en toda la app
   readonly estado = signal<EstadoModal>({
     visible: false,
     titulo: '',
     mensaje: '',
     tipo: 'info',
+    esConfirmacion: false,
+    accionConfirmar: null,
   });
 
-  // abre el modal con el titulo, mensaje y estilo indicados
   mostrar(titulo: string, mensaje: string, tipo: TipoModal = 'info'): void {
     this.estado.set({
       visible: true,
       titulo,
       mensaje,
       tipo,
+      esConfirmacion: false,
+      accionConfirmar: null,
     });
   }
 
-  // cierra el modal actual
+  confirmar(
+    titulo: string,
+    mensaje: string,
+    accionConfirmar: () => void,
+    textoConfirmar: string = 'Sí, extender sesión',
+    textoCancelar: string = 'No',
+  ): void {
+    this.estado.set({
+      visible: true,
+      titulo,
+      mensaje,
+      tipo: 'info',
+      esConfirmacion: true,
+      textoConfirmar,
+      textoCancelar,
+      accionConfirmar,
+    });
+  }
+
+  aceptarConfirmacion(): void {
+    const callback = this.estado().accionConfirmar;
+    this.cerrar();
+    if (callback) {
+      callback();
+    }
+  }
+
   cerrar(): void {
     this.estado.update((actual) => ({
       ...actual,
       visible: false,
+      esConfirmacion: false,
+      accionConfirmar: null,
     }));
   }
 }
-

@@ -7,6 +7,7 @@ import {
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import {
+  ComentarioAsociado,
   Publicacion,
   PublicacionDocument,
 } from './schemas/publicacion.schema';
@@ -29,7 +30,7 @@ export class PublicacionesService {
   ) {}
 
   async validarUsuarioActivo(usuarioId: string): Promise<UsuarioDocument> {
-    if (!Types.ObjectId.isValid(usuarioId)) {
+    if (!usuarioId || !Types.ObjectId.isValid(usuarioId)) {
       throw new BadRequestException('el identificador de usuario no es valido');
     }
 
@@ -47,6 +48,9 @@ export class PublicacionesService {
     dto: CrearPublicacionDto,
     imagenUrl: string | null,
   ): Promise<PublicacionDocument> {
+    if (!dto.usuarioId) {
+      throw new BadRequestException('el usuario creador es obligatorio');
+    }
     await this.validarUsuarioActivo(dto.usuarioId);
 
     const nueva = new this.publicacionModel({
@@ -64,6 +68,26 @@ export class PublicacionesService {
     await guardada.populate('usuario', CAMPOS_USUARIO_POPULATE);
     await guardada.populate('comentarios.usuario', CAMPOS_USUARIO_POPULATE);
     return guardada;
+  }
+
+  async obtenerPorId(publicacionId: string): Promise<PublicacionDocument> {
+    if (!Types.ObjectId.isValid(publicacionId)) {
+      throw new BadRequestException(
+        'el identificador de la publicacion no es valido',
+      );
+    }
+
+    const publicacion = await this.publicacionModel
+      .findOne({ _id: new Types.ObjectId(publicacionId), activo: true })
+      .populate('usuario', CAMPOS_USUARIO_POPULATE)
+      .populate('comentarios.usuario', CAMPOS_USUARIO_POPULATE)
+      .exec();
+
+    if (!publicacion) {
+      throw new NotFoundException('la publicacion no existe');
+    }
+
+    return publicacion;
   }
 
   async listar(opciones: {
@@ -176,7 +200,7 @@ export class PublicacionesService {
           $addToSet: { likes: usuarioObjId },
           $inc: { cantidadLikes: 1 },
         },
-        { new: true },
+        { returnDocument: 'after' },
       )
       .populate('usuario', CAMPOS_USUARIO_POPULATE)
       .populate('comentarios.usuario', CAMPOS_USUARIO_POPULATE)
@@ -221,7 +245,7 @@ export class PublicacionesService {
           $pull: { likes: usuarioObjId },
           $inc: { cantidadLikes: -1 },
         },
-        { new: true },
+        { returnDocument: 'after' },
       )
       .populate('usuario', CAMPOS_USUARIO_POPULATE)
       .populate('comentarios.usuario', CAMPOS_USUARIO_POPULATE)
@@ -240,5 +264,153 @@ export class PublicacionesService {
     }
 
     return actualizada;
+  }
+
+  async agregarComentario(
+    publicacionId: string,
+    usuarioId: string,
+    mensaje: string,
+  ): Promise<ComentarioAsociado> {
+    if (!Types.ObjectId.isValid(publicacionId)) {
+      throw new BadRequestException(
+        'el identificador de la publicacion no es valido',
+      );
+    }
+
+    const textoLimpio = mensaje?.trim();
+    if (!textoLimpio) {
+      throw new BadRequestException('el mensaje del comentario es obligatorio');
+    }
+
+    await this.validarUsuarioActivo(usuarioId);
+
+    const publicacion = await this.publicacionModel
+      .findOne({ _id: new Types.ObjectId(publicacionId), activo: true })
+      .exec();
+
+    if (!publicacion) {
+      throw new NotFoundException('la publicacion no existe');
+    }
+
+    const nuevoComentario: ComentarioAsociado = {
+      _id: new Types.ObjectId(),
+      usuario: new Types.ObjectId(usuarioId),
+      mensaje: textoLimpio,
+      modificado: false,
+      createdAt: new Date(),
+    };
+
+    publicacion.comentarios.push(nuevoComentario);
+    await publicacion.save();
+    await publicacion.populate('comentarios.usuario', CAMPOS_USUARIO_POPULATE);
+
+    const guardado =
+      publicacion.comentarios[publicacion.comentarios.length - 1];
+    return guardado;
+  }
+
+  async editarComentario(
+    publicacionId: string | undefined,
+    comentarioId: string,
+    usuarioId: string,
+    nuevoMensaje: string,
+  ): Promise<ComentarioAsociado> {
+    if (!Types.ObjectId.isValid(comentarioId)) {
+      throw new BadRequestException(
+        'el identificador del comentario no es valido',
+      );
+    }
+
+    const textoLimpio = nuevoMensaje?.trim();
+    if (!textoLimpio) {
+      throw new BadRequestException('el mensaje del comentario es obligatorio');
+    }
+
+    await this.validarUsuarioActivo(usuarioId);
+
+    const filtro: Record<string, any> = {
+      activo: true,
+      'comentarios._id': new Types.ObjectId(comentarioId),
+    };
+
+    if (publicacionId) {
+      if (!Types.ObjectId.isValid(publicacionId)) {
+        throw new BadRequestException(
+          'el identificador de la publicacion no es valido',
+        );
+      }
+      filtro._id = new Types.ObjectId(publicacionId);
+    }
+
+    const publicacion = await this.publicacionModel.findOne(filtro).exec();
+    if (!publicacion) {
+      throw new NotFoundException('el comentario o la publicacion no existen');
+    }
+
+    const comentario = publicacion.comentarios.find(
+      (c) => String(c._id) === comentarioId,
+    );
+    if (!comentario) {
+      throw new NotFoundException('el comentario no existe');
+    }
+
+    const autorId = String((comentario.usuario as any)?._id || comentario.usuario);
+    if (autorId !== usuarioId) {
+      throw new ForbiddenException(
+        'solo el autor del comentario puede editarlo',
+      );
+    }
+
+    comentario.mensaje = textoLimpio;
+    comentario.modificado = true;
+    await publicacion.save();
+    await publicacion.populate('comentarios.usuario', CAMPOS_USUARIO_POPULATE);
+
+    const actualizado = publicacion.comentarios.find(
+      (c) => String(c._id) === comentarioId,
+    )!;
+    return actualizado;
+  }
+
+  async listarComentarios(
+    publicacionId: string,
+    opciones: { offset?: number; limit?: number } = {},
+  ) {
+    if (!Types.ObjectId.isValid(publicacionId)) {
+      throw new BadRequestException(
+        'el identificador de la publicacion no es valido',
+      );
+    }
+
+    const publicacion = await this.publicacionModel
+      .findOne({ _id: new Types.ObjectId(publicacionId), activo: true })
+      .populate('comentarios.usuario', CAMPOS_USUARIO_POPULATE)
+      .exec();
+
+    if (!publicacion) {
+      throw new NotFoundException('la publicacion no existe');
+    }
+
+    const ordenados = [...(publicacion.comentarios || [])].sort((a, b) => {
+      const diffFecha =
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      if (diffFecha !== 0) {
+        return diffFecha;
+      }
+      return String(b._id || '').localeCompare(String(a._id || ''));
+    });
+
+    const offset = Math.max(0, Number(opciones.offset) || 0);
+    const limit = Math.max(1, Math.min(50, Number(opciones.limit) || 5));
+    const total = ordenados.length;
+    const comentarios = ordenados.slice(offset, offset + limit);
+
+    return {
+      comentarios,
+      total,
+      offset,
+      limit,
+      hayMas: offset + comentarios.length < total,
+    };
   }
 }

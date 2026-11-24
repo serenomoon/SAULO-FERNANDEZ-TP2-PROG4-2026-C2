@@ -9,11 +9,13 @@ import { ModalService } from '../../services/modal.service';
   styleUrl: './modal.scss',
 })
 export class ModalComponent {
-  // inyectamos el servicio para leer el signal desde el html
   readonly modalService = inject(ModalService);
+
+  confirmar(): void {
+    this.modalService.aceptarConfirmacion();
+  }
 
   cerrar(): void {
     this.modalService.cerrar();
   }
 }
-

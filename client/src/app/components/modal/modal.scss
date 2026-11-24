@@ -95,6 +95,22 @@
 .modal-footer {
   display: flex;
   justify-content: flex-end;
+  gap: 0.65rem;
+}
+
+.btn-secundario-modal {
+  background-color: var(--bg-piedra);
+  color: var(--plata-noldor);
+  border: 1px solid var(--borde-mithril);
+  border-radius: 8px;
+  padding: 0.55rem 1.1rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--texto-secundario);
+  }
 }
 
 .btn-cerrar {

@@ -3,7 +3,9 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import {
+  ComentarioPublicacion,
   Publicacion,
+  RespuestaComentariosPaginados,
   RespuestaListadoPublicaciones,
 } from '../models/publicacion.interface';
 
@@ -38,6 +40,10 @@ export class PublicacionesService {
     return this.http.get<RespuestaListadoPublicaciones>(this.apiUrl, {
       params,
     });
+  }
+
+  obtenerPorId(publicacionId: string): Observable<Publicacion> {
+    return this.http.get<Publicacion>(`${this.apiUrl}/${publicacionId}`);
   }
 
   crear(formData: FormData): Observable<{
@@ -80,5 +86,49 @@ export class PublicacionesService {
       `${this.apiUrl}/${publicacionId}/like`,
       { params },
     );
+  }
+
+  listarComentarios(
+    publicacionId: string,
+    offset: number = 0,
+    limit: number = 3,
+  ): Observable<RespuestaComentariosPaginados> {
+    const params = new HttpParams()
+      .set('offset', String(offset))
+      .set('limit', String(limit));
+
+    return this.http.get<RespuestaComentariosPaginados>(
+      `${this.apiUrl}/${publicacionId}/comentarios`,
+      { params },
+    );
+  }
+
+  agregarComentario(
+    publicacionId: string,
+    mensaje: string,
+    usuarioId?: string,
+  ): Observable<{ mensaje: string; comentario: ComentarioPublicacion }> {
+    return this.http.post<{
+      mensaje: string;
+      comentario: ComentarioPublicacion;
+    }>(`${this.apiUrl}/${publicacionId}/comentarios`, {
+      mensaje,
+      usuarioId,
+    });
+  }
+
+  editarComentario(
+    publicacionId: string,
+    comentarioId: string,
+    mensaje: string,
+    usuarioId?: string,
+  ): Observable<{ mensaje: string; comentario: ComentarioPublicacion }> {
+    return this.http.put<{
+      mensaje: string;
+      comentario: ComentarioPublicacion;
+    }>(`${this.apiUrl}/${publicacionId}/comentarios/${comentarioId}`, {
+      mensaje,
+      usuarioId,
+    });
   }
 }

@@ -8,7 +8,7 @@ import { CrearPublicacionDto } from './dto/crear-publicacion.dto';
 import { UsuariosService } from '../usuarios/usuarios.service';
 import { PerfilUsuario } from '../usuarios/schemas/usuario.schema';
 
-describe('PublicacionesService (Sprint 2)', () => {
+describe('PublicacionesService (Sprint 2 y 3)', () => {
   let service: PublicacionesService;
   let publicacionesEnMemoria: any[] = [];
   let usuariosEnMemoria: Record<string, any> = {};
@@ -108,16 +108,34 @@ describe('PublicacionesService (Sprint 2)', () => {
     ),
   }));
 
-  publicacionModelMock.findOne = vi.fn((filtro: Record<string, any>) => ({
-    exec: vi.fn(
-      async () =>
-        publicacionesEnMemoria.find(
-          (p) =>
-            p._id.toString() === filtro._id.toString() &&
-            (filtro.activo === undefined || p.activo === filtro.activo),
-        ) || null,
-    ),
-  }));
+  publicacionModelMock.findOne = vi.fn((filtro: Record<string, any>) => {
+    const cadena = {
+      populate: vi.fn(() => cadena),
+      exec: vi.fn(async () => {
+        return (
+          publicacionesEnMemoria.find((p) => {
+            if (
+              filtro._id &&
+              p._id.toString() !== filtro._id.toString()
+            ) {
+              return false;
+            }
+            if (filtro.activo !== undefined && p.activo !== filtro.activo) {
+              return false;
+            }
+            if (filtro['comentarios._id']) {
+              const cid = filtro['comentarios._id'].toString();
+              return (p.comentarios || []).some(
+                (c: any) => String(c._id) === cid,
+              );
+            }
+            return true;
+          }) || null
+        );
+      }),
+    };
+    return cadena;
+  });
 
   publicacionModelMock.exists = vi.fn((filtro: Record<string, any>) => ({
     exec: vi.fn(async () => {
@@ -396,5 +414,66 @@ describe('PublicacionesService (Sprint 2)', () => {
     expect(resultadoPerfil.publicaciones).toHaveLength(3);
     expect(resultadoPerfil.publicaciones[0].titulo).toBe('Post de autor 5');
     expect(resultadoPerfil.publicaciones[0].comentarios).toHaveLength(1);
+  });
+
+  it('8. debe agregar comentarios, editarlos marcando modificado: true (solo el autor) y paginarlos ordenados mas recientes primero', async () => {
+    const pubId = new Types.ObjectId('507f1f77bcf86cd799439071');
+    const pubDoc: any = {
+      _id: pubId,
+      titulo: 'Post con comentarios',
+      descripcion: 'Texto',
+      usuario: new Types.ObjectId(autorId),
+      likes: [],
+      cantidadLikes: 0,
+      comentarios: [],
+      activo: true,
+      save: vi.fn(async function (this: any) {
+        return this;
+      }),
+      populate: vi.fn(async function (this: any) {
+        return this;
+      }),
+    };
+    publicacionesEnMemoria.push(pubDoc);
+
+    const c1 = await service.agregarComentario(
+      pubId.toString(),
+      autorId,
+      'Primer comentario',
+    );
+    expect(c1.modificado).toBe(false);
+
+    const c2 = await service.agregarComentario(
+      pubId.toString(),
+      otroUsuarioId,
+      'Segundo comentario',
+    );
+    expect(c2.mensaje).toBe('Segundo comentario');
+
+    await expect(
+      service.editarComentario(
+        pubId.toString(),
+        String(c1._id),
+        otroUsuarioId,
+        'Intento ajeno',
+      ),
+    ).rejects.toThrow(ForbiddenException);
+
+    const editado = await service.editarComentario(
+      pubId.toString(),
+      String(c1._id),
+      autorId,
+      'Primer comentario editado',
+    );
+    expect(editado.mensaje).toBe('Primer comentario editado');
+    expect(editado.modificado).toBe(true);
+
+    const pagina = await service.listarComentarios(pubId.toString(), {
+      offset: 0,
+      limit: 1,
+    });
+    expect(pagina.comentarios).toHaveLength(1);
+    expect(pagina.total).toBe(2);
+    expect(pagina.hayMas).toBe(true);
   });
 });

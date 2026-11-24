@@ -5,7 +5,6 @@
       <span class="marca-texto">Fingolface</span>
     </a>
 
-    <!-- navegacion libre entre las 4 pantallas requeridas en el sprint 1 -->
     <nav class="navbar-links">
       <a routerLink="/login" routerLinkActive="activo">Login</a>
       <a routerLink="/registro" routerLinkActive="activo">Registro</a>
@@ -16,6 +15,11 @@
     <div class="navbar-usuario">
       @if (authService.usuarioActual(); as usuario) {
         <div class="chip-usuario">
+          @if (authService.segundosRestantes() > 0) {
+            <span class="chip-tiempo" title="Tiempo restante de sesión">
+              ⏱ {{ authService.tiempoRestanteFormateado() }}
+            </span>
+          }
           <span class="chip-arroba">&#64;{{ usuario.nombreUsuario }}</span>
           <button type="button" class="btn-salir" (click)="salir()">
             Salir

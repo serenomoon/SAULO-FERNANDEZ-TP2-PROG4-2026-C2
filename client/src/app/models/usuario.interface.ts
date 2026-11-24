@@ -1,4 +1,3 @@
-// interfaz que representa los datos del usuario que nos devuelve el backend
 export interface Usuario {
   _id: string;
   nombre: string;
@@ -14,9 +13,19 @@ export interface Usuario {
   updatedAt?: string;
 }
 
-// formato de respuesta que devuelven los endpoints /auth/login y /auth/registro
 export interface RespuestaAuth {
   mensaje: string;
   usuario: Usuario;
+  token?: string;
 }
 
+export interface RespuestaAutorizar {
+  valido: boolean;
+  usuario: Usuario;
+}
+
+export interface RespuestaRefrescar {
+  mensaje: string;
+  token: string;
+  usuario: Usuario;
+}

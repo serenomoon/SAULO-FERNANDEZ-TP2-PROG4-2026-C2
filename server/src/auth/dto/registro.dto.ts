@@ -7,7 +7,6 @@ import {
   MinLength,
 } from 'class-validator';
 
-// molde de validacion para los datos que llegan en el registro publico
 export class RegistroDto {
   @IsString({ message: 'el nombre debe ser un texto' })
   @IsNotEmpty({ message: 'el nombre es obligatorio' })
@@ -25,7 +24,6 @@ export class RegistroDto {
   @IsNotEmpty({ message: 'el nombre de usuario es obligatorio' })
   nombreUsuario: string;
 
-  // la consigna pide minimo 8 caracteres, al menos 1 mayuscula y 1 numero
   @IsString()
   @MinLength(8, { message: 'la contrasena debe tener al menos 8 caracteres' })
   @Matches(/^(?=.*[A-Z])(?=.*\d).+$/, {

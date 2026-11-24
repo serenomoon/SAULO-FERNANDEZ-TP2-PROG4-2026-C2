@@ -9,7 +9,9 @@ export interface ComentarioPublicacion {
   _id?: string;
   usuario?: AutorPublicacion;
   mensaje: string;
+  modificado?: boolean;
   createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface Publicacion {
@@ -31,4 +33,12 @@ export interface RespuestaListadoPublicaciones {
   total: number;
   offset: number;
   limit: number;
+}
+
+export interface RespuestaComentariosPaginados {
+  comentarios: ComentarioPublicacion[];
+  total: number;
+  offset: number;
+  limit: number;
+  hayMas: boolean;
 }

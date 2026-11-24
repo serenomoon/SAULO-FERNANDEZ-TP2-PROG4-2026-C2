@@ -6,9 +6,12 @@ import { App } from './app';
 import { routes } from './app.routes';
 import { RegistroComponent } from './pages/registro/registro';
 import { PublicacionesComponent } from './pages/publicaciones/publicaciones';
+import { AuthService } from './services/auth.service';
+import { ModalService } from './services/modal.service';
 
-describe('App y Pruebas del Sprint 1 y 2', () => {
+describe('App y Pruebas del Sprint 1, 2 y 3', () => {
   beforeEach(async () => {
+    localStorage.clear();
     await TestBed.configureTestingModule({
       imports: [App],
       providers: [provideRouter(routes), provideHttpClient()],
@@ -32,12 +35,17 @@ describe('App y Pruebas del Sprint 1 y 2', () => {
     expect(links.length).toBe(4);
   });
 
-  it('debe navegar correctamente por las cuatro rutas', async () => {
+  it('debe navegar correctamente por las rutas principales y detalle de publicacion', async () => {
     const fixture = TestBed.createComponent(App);
     const router = TestBed.inject(Router);
     await fixture.whenStable();
 
-    for (const ruta of ['/login', '/registro', '/publicaciones', '/mi-perfil']) {
+    for (const ruta of [
+      '/login',
+      '/registro',
+      '/publicaciones',
+      '/mi-perfil',
+    ]) {
       await router.navigateByUrl(ruta);
       await fixture.whenStable();
       expect(router.url).toBe(ruta);
@@ -111,5 +119,34 @@ describe('App y Pruebas del Sprint 1 y 2', () => {
 
     createSpy.mockRestore();
     revokeSpy.mockRestore();
+  });
+
+  it('debe mostrar el modal de aviso de 5 minutos restantes al cumplirse el contador de sesion', () => {
+    vi.useFakeTimers();
+    const authService = TestBed.inject(AuthService);
+    const modalService = TestBed.inject(ModalService);
+
+    authService.usuarioActual.set({
+      _id: '507f1f77bcf86cd799439011',
+      nombre: 'Fingolfin',
+      apellido: 'Noldor',
+      correo: 'fingolfin@valinor.com',
+      nombreUsuario: 'fingolfin',
+      fechaNacimiento: '1999-05-10',
+      descripcionBreve: 'Alto Rey',
+      fotoPerfilUrl: 'https://res.cloudinary.com/foto.png',
+      perfil: 'usuario',
+      activo: true,
+    });
+
+    authService.iniciarContadorSesion(1000, 1500);
+    vi.advanceTimersByTime(1000);
+
+    expect(modalService.estado().visible).toBe(true);
+    expect(modalService.estado().esConfirmacion).toBe(true);
+    expect(modalService.estado().titulo).toContain('5 minutos');
+
+    authService.detenerContadorSesion();
+    vi.useRealTimers();
   });
 });

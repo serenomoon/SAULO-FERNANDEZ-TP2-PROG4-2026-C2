@@ -1,4 +1,3 @@
-<!-- si el signal indica que esta visible, mostramos el fondo oscuro y la tarjeta -->
 @if (modalService.estado().visible) {
   <div class="modal-backdrop" (click)="cerrar()">
     <div
@@ -24,11 +23,19 @@
       <p class="modal-body">{{ modalService.estado().mensaje }}</p>
 
       <div class="modal-footer">
-        <button type="button" class="btn-cerrar" (click)="cerrar()">
-          Entendido
-        </button>
+        @if (modalService.estado().esConfirmacion) {
+          <button type="button" class="btn-secundario-modal" (click)="cerrar()">
+            {{ modalService.estado().textoCancelar || 'No' }}
+          </button>
+          <button type="button" class="btn-cerrar" (click)="confirmar()">
+            {{ modalService.estado().textoConfirmar || 'Sí' }}
+          </button>
+        } @else {
+          <button type="button" class="btn-cerrar" (click)="cerrar()">
+            Entendido
+          </button>
+        }
       </div>
     </div>
   </div>
 }
-

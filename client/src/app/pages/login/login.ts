@@ -23,7 +23,6 @@ export class LoginComponent {
 
   readonly cargando = signal(false);
 
-  // armamos el formulario reactivo con las validaciones que pide el sprint 1
   readonly formularioLogin = this.fb.nonNullable.group({
     identificador: ['', [Validators.required]],
     password: [
@@ -36,7 +35,6 @@ export class LoginComponent {
     ],
   });
 
-  // metodo auxiliar para saber si un campo tiene error y ya fue tocado
   tieneError(campo: 'identificador' | 'password', error?: string): boolean {
     const control = this.formularioLogin.get(campo);
     if (!control || !control.touched) {
@@ -46,7 +44,6 @@ export class LoginComponent {
   }
 
   enviarLogin(): void {
-    // si intentan enviar vacio, marcamos todos como tocados para que salten los errores visuales
     if (this.formularioLogin.invalid) {
       this.formularioLogin.markAllAsTouched();
       this.modalService.mostrar(
@@ -68,16 +65,16 @@ export class LoginComponent {
           `Hola @${respuesta.usuario.nombreUsuario}, iniciaste sesión con éxito.`,
           'exito',
         );
-        this.router.navigate(['/publicaciones']);
+        void this.router.navigate(['/publicaciones']);
       },
       error: (err) => {
         this.cargando.set(false);
         const mensajeServidor = Array.isArray(err.error?.message)
           ? err.error.message.join(', ')
-          : err.error?.message || 'Credenciales incorrectas o error de conexión.';
+          : err.error?.message ||
+            'Credenciales incorrectas o error de conexión.';
         this.modalService.mostrar('Error al ingresar', mensajeServidor, 'error');
       },
     });
   }
 }
-

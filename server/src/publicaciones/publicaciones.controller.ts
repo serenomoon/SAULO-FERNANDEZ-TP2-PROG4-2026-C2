@@ -9,6 +9,7 @@ import {
   Param,
   Post,
   Query,
+  Req,
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
@@ -16,6 +17,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import { PublicacionesService } from './publicaciones.service';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
+import { AuthService } from '../auth/auth.service';
 import { CrearPublicacionDto } from './dto/crear-publicacion.dto';
 
 @Controller('publicaciones')
@@ -23,7 +25,30 @@ export class PublicacionesController {
   constructor(
     private readonly publicacionesService: PublicacionesService,
     private readonly cloudinaryService: CloudinaryService,
+    private readonly authService: AuthService,
   ) {}
+
+  private async resolverUsuarioId(
+    req: any,
+    usuarioIdExplicito?: string,
+  ): Promise<string> {
+    const tieneHeaderAuth =
+      req?.headers?.authorization ||
+      req?.headers?.Authorization ||
+      req?.headers?.['x-access-token'];
+
+    if (tieneHeaderAuth) {
+      const token = this.authService.extraerToken(req);
+      const usuario = await this.authService.autorizar(token);
+      return String(usuario._id);
+    }
+
+    if (usuarioIdExplicito) {
+      return usuarioIdExplicito;
+    }
+
+    throw new BadRequestException('debes indicar el usuario o enviar un token');
+  }
 
   @Post()
   @UseInterceptors(
@@ -46,12 +71,16 @@ export class PublicacionesController {
     }),
   )
   async crear(
+    @Req() req: any,
     @Body() crearPublicacionDto: CrearPublicacionDto,
     @UploadedFile() archivo?: Express.Multer.File,
   ) {
-    await this.publicacionesService.validarUsuarioActivo(
+    const usuarioId = await this.resolverUsuarioId(
+      req,
       crearPublicacionDto.usuarioId,
     );
+
+    await this.publicacionesService.validarUsuarioActivo(usuarioId);
 
     let imagenUrl: string | null = null;
 
@@ -63,7 +92,11 @@ export class PublicacionesController {
     }
 
     const publicacion = await this.publicacionesService.crear(
-      crearPublicacionDto,
+      {
+        titulo: crearPublicacionDto.titulo,
+        descripcion: crearPublicacionDto.descripcion,
+        usuarioId,
+      },
       imagenUrl,
     );
 
@@ -88,30 +121,33 @@ export class PublicacionesController {
     });
   }
 
+  @Get(':id')
+  async obtenerUna(@Param('id') id: string) {
+    return this.publicacionesService.obtenerPorId(id);
+  }
+
   @Delete(':id')
   async eliminar(
+    @Req() req: any,
     @Param('id') id: string,
     @Query('usuarioId') usuarioIdQuery?: string,
     @Body('usuarioId') usuarioIdBody?: string,
   ) {
-    const usuarioId = usuarioIdQuery || usuarioIdBody;
-    if (!usuarioId) {
-      throw new BadRequestException(
-        'debes indicar el usuario que solicita eliminar',
-      );
-    }
+    const usuarioId = await this.resolverUsuarioId(
+      req,
+      usuarioIdQuery || usuarioIdBody,
+    );
     return this.publicacionesService.eliminarLogico(id, usuarioId);
   }
 
   @Post(':id/like')
   @HttpCode(HttpStatus.OK)
   async darMeGusta(
+    @Req() req: any,
     @Param('id') id: string,
-    @Body('usuarioId') usuarioId: string,
+    @Body('usuarioId') usuarioIdBody?: string,
   ) {
-    if (!usuarioId) {
-      throw new BadRequestException('debes indicar el usuario que da me gusta');
-    }
+    const usuarioId = await this.resolverUsuarioId(req, usuarioIdBody);
     const publicacion = await this.publicacionesService.darMeGusta(
       id,
       usuarioId,
@@ -124,16 +160,15 @@ export class PublicacionesController {
 
   @Delete(':id/like')
   async quitarMeGusta(
+    @Req() req: any,
     @Param('id') id: string,
     @Query('usuarioId') usuarioIdQuery?: string,
     @Body('usuarioId') usuarioIdBody?: string,
   ) {
-    const usuarioId = usuarioIdQuery || usuarioIdBody;
-    if (!usuarioId) {
-      throw new BadRequestException(
-        'debes indicar el usuario que quita el me gusta',
-      );
-    }
+    const usuarioId = await this.resolverUsuarioId(
+      req,
+      usuarioIdQuery || usuarioIdBody,
+    );
     const publicacion = await this.publicacionesService.quitarMeGusta(
       id,
       usuarioId,

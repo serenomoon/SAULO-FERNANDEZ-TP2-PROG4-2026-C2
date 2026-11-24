@@ -52,17 +52,22 @@
   </header>
 
   <div class="pub-cuerpo">
-    <h3 class="pub-titulo">{{ publicacion().titulo }}</h3>
+    <a [routerLink]="['/publicaciones', publicacion()._id]" class="pub-titulo-link">
+      <h3 class="pub-titulo">{{ publicacion().titulo }}</h3>
+    </a>
     <p class="pub-descripcion">{{ publicacion().descripcion }}</p>
 
     @if (publicacion().imagenUrl; as imgUrl) {
-      <div class="pub-imagen-contenedor">
+      <a
+        [routerLink]="['/publicaciones', publicacion()._id]"
+        class="pub-imagen-contenedor"
+      >
         <img
           [src]="authService.obtenerUrlImagen(imgUrl)"
           [alt]="publicacion().titulo"
           class="pub-imagen"
         />
-      </div>
+      </a>
     }
   </div>
 
@@ -78,6 +83,13 @@
       <span>Me gusta</span>
       <span class="contador-likes">{{ publicacion().cantidadLikes }}</span>
     </button>
+
+    <a
+      [routerLink]="['/publicaciones', publicacion()._id]"
+      class="btn-ver-detalle"
+    >
+      💬 Comentarios ({{ publicacion().comentarios?.length || 0 }})
+    </a>
   </footer>
 
   @if (mostrarComentarios()) {
@@ -94,9 +106,14 @@
                 <strong>
                   &#64;{{ com.usuario?.nombreUsuario || 'usuario' }}
                 </strong>
-                @if (com.createdAt) {
-                  <span>{{ com.createdAt | date: 'dd/MM/yyyy HH:mm' }}</span>
-                }
+                <div class="comentario-meta">
+                  @if (com.modificado) {
+                    <span class="etiqueta-editado">(editado)</span>
+                  }
+                  @if (com.createdAt) {
+                    <span>{{ com.createdAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+                  }
+                </div>
               </div>
               <p>{{ com.mensaje }}</p>
             </li>

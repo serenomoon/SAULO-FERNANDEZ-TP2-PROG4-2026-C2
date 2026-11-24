@@ -22,7 +22,6 @@ export class NavbarComponent {
       'Cerraste tu sesión correctamente.',
       'info',
     );
-    this.router.navigate(['/login']);
+    void this.router.navigate(['/login']);
   }
 }
-
