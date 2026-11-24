@@ -7,6 +7,8 @@ import {
 import { PublicacionesService } from './publicaciones.service';
 import { PublicacionesController } from './publicaciones.controller';
 import { ComentariosController } from './comentarios.controller';
+import { EstadisticasController } from './estadisticas.controller';
+import { EstadisticasService } from './estadisticas.service';
 import { UsuariosModule } from '../usuarios/usuarios.module';
 import { CloudinaryModule } from '../cloudinary/cloudinary.module';
 import { AuthModule } from '../auth/auth.module';
@@ -20,8 +22,12 @@ import { AuthModule } from '../auth/auth.module';
     CloudinaryModule,
     AuthModule,
   ],
-  controllers: [PublicacionesController, ComentariosController],
-  providers: [PublicacionesService],
-  exports: [PublicacionesService],
+  controllers: [
+    PublicacionesController,
+    ComentariosController,
+    EstadisticasController,
+  ],
+  providers: [PublicacionesService, EstadisticasService],
+  exports: [PublicacionesService, EstadisticasService],
 })
-export class PublicacionesModule {}
+export class PublicacionesModule { }
